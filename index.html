@@ -784,15 +784,31 @@
     body.hint-on #search-results-banner { padding-top: calc(76px + var(--hint-h, 0px)); }
 
     .sauce-toast {
-      position: fixed; left: 16px; right: 16px; max-width: 300px; margin: 0 auto; z-index: 155;
-      bottom: calc(136px + env(safe-area-inset-bottom, 0px));
-      display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 8px; border-radius: 18px;
+      position: fixed; left: 14px; right: 14px; max-width: 420px; margin: 0 auto; z-index: 155;
+      bottom: calc(138px + env(safe-area-inset-bottom, 0px));
+      display: flex; align-items: center; gap: 14px; padding: 16px 16px 16px 20px; border-radius: 24px;
+      touch-action: pan-y; user-select: none; -webkit-user-select: none;
       opacity: 0; visibility: hidden; pointer-events: none; transform: translate3d(0, 16px, 0) scale(0.94);
-      transition: opacity 0.4s var(--ios-smooth), transform 0.55s var(--ios-bounce), visibility 0s linear 0.55s, bottom 0.5s var(--ios-fluid);
+      transition: opacity 0.4s var(--ios-smooth), transform 0.55s var(--ios-bounce), filter 0.4s var(--ios-smooth), visibility 0s linear 0.55s, bottom 0.5s var(--ios-fluid);
     }
     .sauce-toast.show { opacity: 1; visibility: visible; pointer-events: auto; transform: translate3d(0, 0, 0) scale(1); transition-delay: 0s; }
-    body.sheet-open .sauce-toast { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
+    .sauce-toast.dragging { transition: none !important; }
+    #info-toast { z-index: 156; padding: 14px 18px; cursor: pointer; }
+    body.sheet-open .sauce-toast { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
     html.lite #village-hint .ios-dock-glass, html.lite .sauce-toast { backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
+
+    .viewas-btn {
+      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #a1a1aa;
+      background: transparent; border: 0; cursor: pointer; white-space: nowrap;
+      transition: background 0.35s var(--ios-smooth), color 0.3s ease, transform 0.3s var(--ios-smooth);
+    }
+    .viewas-btn:active { transform: scale(0.95); }
+    .viewas-btn.on { color: #fff; background: linear-gradient(90deg, #e5391a, #f25c22); }
+
+    /* Плашка про соусы в корзине: появляется/исчезает так же, как позиции корзины */
+    .sauce-note { will-change: height, opacity; }
+    .sauce-note-card { transition: transform 0.527s var(--ios-fluid), opacity 0.434s ease, filter 0.434s ease; }
+    .sauce-note.is-in .sauce-note-card { animation: cartItemIn 0.8s var(--ios-smooth) backwards; }
   </style>
 </head>
 <body class="brochure-bg antialiased selection:bg-orange-500 selection:text-white">
@@ -929,12 +945,19 @@
                 <!-- Контактный блок справа -->
                 <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 sm:gap-4 lg:gap-2.5 w-full lg:w-auto justify-center items-center lg:items-end text-sm">
                   
+                  <div id="admin-viewas" class="hidden items-center gap-0.5 p-1 rounded-full ios-dock-glass" role="group" aria-label="Смотреть как житель">
+                    <span class="pl-2.5 pr-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">Вид</span>
+                    <button type="button" data-viewas="" onclick="setAdminViewAs(null)" class="viewas-btn on">Все</button>
+                    <button type="button" data-viewas="akh" onclick="setAdminViewAs('akh')" class="viewas-btn">Ахтанизовская</button>
+                    <button type="button" data-viewas="sta" onclick="setAdminViewAs('sta')" class="viewas-btn">Старотитаровская</button>
+                  </div>
+
                   <button id="village-chip" type="button" onclick="openVillageModal(false)" class="group flex items-center gap-3 ios-dock-glass hover:bg-white/15 rounded-full py-1.5 pl-2 pr-3.5 transition cursor-pointer">
                     <span class="w-8 h-8 rounded-full bg-gradient-to-br from-[#e5391a] to-[#f25c22] flex items-center justify-center text-white shadow-md shrink-0">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
                     </span>
                     <span class="text-left leading-tight">
-                      <span class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">Ваше село</span>
+                      <span class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">Населённый пункт</span>
                       <span id="village-chip-text" class="block font-extrabold text-zinc-100 text-xs sm:text-sm">Выбрать</span>
                     </span>
                     <svg class="w-4 h-4 text-zinc-400 group-hover:text-orange-300 transition" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
@@ -958,9 +981,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
                       </svg>
                     </span>
-                    <span class="font-bold text-zinc-100 text-xs sm:text-sm">
-                      Ст. Ахтанизовская, ул. Красная 76
-                    </span>
+                    <span id="header-address-text" class="font-bold text-zinc-100 text-xs sm:text-sm">Ст. Ахтанизовская, ул. Красная 76</span>
                   </div>
 
                   <div class="flex items-center gap-3 ios-dock-glass rounded-full py-1.5 pl-2 pr-4">
@@ -998,7 +1019,7 @@
             </div>
 
             <p id="menu-footer-disclaimer" class="text-center text-xs text-zinc-500 pt-4 pb-6">
-              * внешний вид блюда может отличаться от изображения • СУШНЯК • ст. Ахтанизовская, ул. Красная 76
+              * внешний вид блюда может отличаться от изображения • СУШНЯК • <span id="footer-address-text">ст. Ахтанизовская, ул. Красная 76</span>
             </p>
           </div>
         </div>
@@ -1018,15 +1039,14 @@
               </button>
             </div>
 
-            <div id="cart-sauce-note" class="hidden ios-dock-glass rounded-2xl p-2.5 mb-3 flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#e5391a] to-[#f25c22] flex items-center justify-center text-white shrink-0">
-                <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 2.5h4"/><path d="M10.5 2.5v3L8.5 9v11a1.5 1.5 0 001.5 1.5h4a1.5 1.5 0 001.5-1.5V9l-2-3.5v-3"/><path d="M8.5 13.5h7"/></svg>
-              </span>
-              <div class="flex-1 min-w-0">
-                <div class="text-[13px] font-extrabold text-white leading-tight">Не забудьте про соусы</div>
-                <div class="text-[11px] text-zinc-400 leading-snug">Соевый, имбирь, васаби и палочки</div>
+            <div id="cart-sauce-note" class="sauce-note hidden mb-3">
+              <div class="sauce-note-card ios-dock-glass rounded-2xl p-4 flex items-center gap-3">
+                <div class="flex-1 min-w-0">
+                  <div class="text-[15px] font-extrabold text-white leading-tight">Не забудьте добавить соусы</div>
+                  <div class="text-xs text-zinc-400 leading-snug mt-1">Соевый соус, имбирь и васаби</div>
+                </div>
+                <button type="button" onclick="goToSauces()" class="shrink-0 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#e5391a] to-[#f25c22] text-white text-[13px] font-extrabold cursor-pointer active:scale-95 transition">В меню</button>
               </div>
-              <button type="button" onclick="goToSauces()" class="shrink-0 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-[11px] font-extrabold cursor-pointer active:scale-95 transition" style="box-shadow: var(--rim)">В меню</button>
             </div>
 
             <div id="cart-items-container" class="flow-root">
@@ -1226,6 +1246,10 @@
             <input id="admin-phone-input-akh" type="text" placeholder="+7 ..." class="flex-1 min-w-0 rounded-xl bg-black/40 border border-white/20 px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-400" />
             <button onclick="saveAdminPhoneNumber('akh')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs cursor-pointer transition shrink-0">Изменить</button>
           </div>
+          <div class="flex gap-2">
+            <input id="admin-address-input-akh" type="text" placeholder="Адрес" class="flex-1 min-w-0 rounded-xl bg-black/40 border border-white/20 px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-400" />
+            <button onclick="saveAdminAddress('akh')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs cursor-pointer transition shrink-0">Изменить</button>
+          </div>
         </div>
         <div class="rounded-2xl bg-white/[0.06] p-3 space-y-2.5" style="box-shadow: var(--rim)">
           <div class="text-[11px] font-extrabold uppercase tracking-wider text-orange-300 text-left">ст. Старотитаровская</div>
@@ -1236,6 +1260,10 @@
           <div class="flex gap-2">
             <input id="admin-phone-input-sta" type="text" placeholder="+7 ..." class="flex-1 min-w-0 rounded-xl bg-black/40 border border-white/20 px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-400" />
             <button onclick="saveAdminPhoneNumber('sta')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs cursor-pointer transition shrink-0">Изменить</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="admin-address-input-sta" type="text" placeholder="Адрес" class="flex-1 min-w-0 rounded-xl bg-black/40 border border-white/20 px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-400" />
+            <button onclick="saveAdminAddress('sta')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs cursor-pointer transition shrink-0">Изменить</button>
           </div>
         </div>
       </div>
@@ -1377,8 +1405,8 @@
         <div>
           <label class="text-xs font-bold text-zinc-300 block mb-1.5">Где отображается категория</label>
           <div class="grid grid-cols-2 gap-2">
-            <label class="village-check"><input id="cat-v-akh" type="checkbox" checked /><span>1 · Ахтанизовская</span></label>
-            <label class="village-check"><input id="cat-v-sta" type="checkbox" checked /><span>2 · Старотитаровская</span></label>
+            <label class="village-check"><input id="cat-v-akh" type="checkbox" checked /><span>Ахтанизовская</span></label>
+            <label class="village-check"><input id="cat-v-sta" type="checkbox" checked /><span>Старотитаровская</span></label>
           </div>
         </div>
       </div>
@@ -1418,8 +1446,8 @@
         <div>
           <label class="text-xs font-bold text-zinc-300 block mb-1">Где отображается</label>
           <div class="grid grid-cols-2 gap-2">
-            <label class="village-check"><input id="edit-item-v-akh" type="checkbox" checked /><span>1 · Ахтанизовская</span></label>
-            <label class="village-check"><input id="edit-item-v-sta" type="checkbox" checked /><span>2 · Старотитаровская</span></label>
+            <label class="village-check"><input id="edit-item-v-akh" type="checkbox" checked /><span>Ахтанизовская</span></label>
+            <label class="village-check"><input id="edit-item-v-sta" type="checkbox" checked /><span>Старотитаровская</span></label>
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2.5">
@@ -1575,7 +1603,7 @@
         <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
       </div>
       <h4 class="text-lg font-extrabold text-white mb-1.5">Где вы живёте?</h4>
-      <p class="text-xs text-zinc-300 leading-relaxed mb-5">Нам нужно это знать, чтобы показать номер заведения именно вашего села — по нему вы сможете оформить заказ.</p>
+      <p class="text-xs text-zinc-300 leading-relaxed mb-5">Нам нужно это знать, чтобы показать номер заведения именно вашего населённого пункта — по нему вы сможете оформить заказ.</p>
       <div class="space-y-2.5">
         <button type="button" data-village-btn="sta" onclick="chooseVillage('sta')" class="village-btn">
           <span class="admin-row-ico"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg></span>
@@ -1592,17 +1620,15 @@
 
   <!-- Всплывашка при добавлении ролла/сета: предложить соусы -->
   <div id="sauce-toast" class="sauce-toast ios-dock-glass" role="status">
-    <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#e5391a] to-[#f25c22] flex items-center justify-center text-white shrink-0">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 2.5h4"/><path d="M10.5 2.5v3L8.5 9v11a1.5 1.5 0 001.5 1.5h4a1.5 1.5 0 001.5-1.5V9l-2-3.5v-3"/><path d="M8.5 13.5h7"/></svg>
-    </span>
     <div class="flex-1 min-w-0">
-      <div class="text-[12px] font-extrabold text-white leading-tight">Добавьте соусы</div>
-      <div class="text-[10px] text-zinc-300 leading-tight">к вашему заказу</div>
+      <div class="text-[15px] font-extrabold text-white leading-tight">Не забудьте добавить соусы</div>
+      <div class="text-xs text-zinc-300 leading-snug mt-1">Соевый соус, имбирь и васаби</div>
     </div>
-    <button type="button" onclick="goToSauces()" class="shrink-0 px-3 py-1.5 rounded-full bg-gradient-to-r from-[#e5391a] to-[#f25c22] text-white text-[11px] font-extrabold cursor-pointer active:scale-95 transition">В меню</button>
-    <button type="button" onclick="hideSauceToast(true)" aria-label="Закрыть" class="shrink-0 w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-zinc-300 cursor-pointer">
-      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-    </button>
+    <button type="button" onclick="goToSauces()" class="shrink-0 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#e5391a] to-[#f25c22] text-white text-[13px] font-extrabold cursor-pointer active:scale-95 transition">В меню</button>
+  </div>
+
+  <div id="info-toast" class="sauce-toast ios-dock-glass" role="status" onclick="this.classList.remove('show')">
+    <div id="info-toast-text" class="flex-1 min-w-0 text-[13px] font-bold text-white leading-snug"></div>
   </div>
 
   <script>
@@ -1876,9 +1902,15 @@
     const VILLAGE_COORDS = { akh: { lat: 45.2150, lng: 37.1400 }, sta: { lat: 45.2000, lng: 37.2150 } };
     const GEO_MAX_KM = 40;       // дальше этого от обоих сёл подсказку не показываем (турист, другой город)
     const phones = { akh: '+7 900 296-66-53', sta: '+7 900 296-66-53' };
+    const addresses = { akh: 'ст. Ахтанизовская, ул. Красная 76', sta: 'ст. Старотитаровская' };
+    let adminViewAs = null;   // админ может посмотреть сайт глазами жителя одного из пунктов (только на экране, не сохраняется)
     let userVillage = ALL_V.includes(safeGetItem(VILLAGE_KEY)) ? safeGetItem(VILLAGE_KEY) : null;
 
-    function currentPhone() { return phones[userVillage || 'akh'] || phones.akh; }
+    function shownVillage() { return (isAdmin && adminViewAs) || userVillage; }
+    function currentPhone() { return phones[shownVillage() || 'akh'] || phones.akh; }
+    function currentAddress() { return addresses[shownVillage() || 'akh'] || addresses.akh; }
+    function isFiltering() { return !isAdmin || !!adminViewAs; }
+    function capFirst(t) { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }
     function getV(o) {
       const arr = o && Array.isArray(o.villages) ? o.villages : [];
       const out = ALL_V.filter(v => arr.includes(v));
@@ -1887,10 +1919,12 @@
     function inVillage(o, v) { return getV(o).includes(v); }
     function catSer(c) { return { id: c.id, title: c.title, villages: getV(c) }; }
     function itemVisible(item) {
-      if (isAdmin || !userVillage) return true;
-      if (!inVillage(item, userVillage)) return false;
+      const v = shownVillage();
+      if (isAdmin && !adminViewAs) return true;
+      if (!v) return true;
+      if (!inVillage(item, v)) return false;
       const c = CATEGORIES.find(x => x.id === item.category);
-      return !c || inVillage(c, userVillage);
+      return !c || inVillage(c, v);
     }
     function villageTag(o) {
       const v = getV(o);
@@ -2294,7 +2328,14 @@
         if (t) t.textContent = phones[v];
         const inp = document.getElementById('admin-phone-input-' + v);
         if (inp && (force === true || document.activeElement !== inp)) inp.value = phones[v];
+        const ainp = document.getElementById('admin-address-input-' + v);
+        if (ainp && (force === true || document.activeElement !== ainp)) ainp.value = addresses[v];
       });
+      const addr = currentAddress();
+      const hAddr = document.getElementById('header-address-text');
+      const fAddr = document.getElementById('footer-address-text');
+      if (hAddr) hAddr.textContent = capFirst(addr);
+      if (fAddr) fAddr.textContent = addr;
     }
 
     function updateLogoDisplayEverywhere() {
@@ -2340,7 +2381,7 @@
       const strip = document.getElementById('expanded-cat-strip');
       if (!strip) return;
       strip.innerHTML = CATEGORIES.map(cat => {
-        if (!isAdmin && !MENU_ITEMS.some(i => i.category === cat.id && itemVisible(i))) return '';
+        if (isFiltering() && !MENU_ITEMS.some(i => i.category === cat.id && itemVisible(i))) return '';
         const isActive = cat.id === activeCategoryId;
         return `
           <button type="button"
@@ -2528,7 +2569,7 @@
 
       root.innerHTML = CATEGORIES.map(cat => {
         const items = MENU_ITEMS.filter(i => i.category === cat.id && itemVisible(i));
-        if (items.length === 0 && !isAdmin) return '';
+        if (items.length === 0 && isFiltering()) return '';
         const renameBtn = isAdmin
           ? `<button type="button" onclick="event.stopPropagation(); openCategoryRename('${cat.id}')" title="Переименовать категорию" class="cat-rename-btn">
                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
@@ -2851,7 +2892,7 @@
       const EDGE = 30, SLOP = 8, COMMIT = 0.28, FLICK = 0.45;
       let sx = 0, sy = 0, st = 0, lastX = 0, lastT = 0, vx = 0, mode = '', width = 1, base = 0;
 
-      const blocked = (t) => !!t.closest('input, textarea, select, #expanded-cat-strip, [data-trash-zone]')
+      const blocked = (t) => !!t.closest('input, textarea, select, #expanded-cat-strip, [data-trash-zone], #sauce-toast, #info-toast, #village-hint, #admin-viewas')
         || !!document.querySelector('.ios-modal-overlay.open, #dish-sheet-modal.open, #admin-panel-modal.open');
       const progress = (px) => Math.min(1, Math.max(0, -px / width));
 
@@ -3233,6 +3274,7 @@
     }
 
     function syncCartUI(animateBadge = false) {
+      pruneUnavailableCart();
       updateSauceNote();
       const totalCountEl = document.getElementById('cart-total-count');
       const totalSumEl = document.getElementById('cart-total-sum');
@@ -3710,6 +3752,7 @@
       let base = {
         phone: phones.akh,
         phones: { ...phones },
+        addresses: { ...addresses },
         customLogo: customLogoDataUrl,
         addedItems: [],
         editedItems: {},
@@ -3725,6 +3768,7 @@
       }
       base.phone = phones.akh;
       base.phones = { ...phones };
+      base.addresses = { ...addresses };
       base.customLogo = customLogoDataUrl;
       if (!Array.isArray(base.addedItems)) base.addedItems = [];
       if (!base.editedItems || typeof base.editedItems !== 'object') base.editedItems = {};
@@ -3736,6 +3780,15 @@
     function applySerializedCustomState(parsed) {
       if (!parsed || typeof parsed !== 'object') return false;
       let changed = false;
+
+      if (parsed.addresses && typeof parsed.addresses === 'object') {
+        let adChanged = false;
+        ALL_V.forEach(v => {
+          const a = parsed.addresses[v];
+          if (typeof a === 'string' && a && a !== addresses[v]) { addresses[v] = a; adChanged = true; }
+        });
+        if (adChanged) { updatePhoneDisplayEverywhere(); changed = true; }
+      }
 
       if (parsed.phones && typeof parsed.phones === 'object') {
         let phChanged = false;
@@ -4010,6 +4063,7 @@
       const state = getCurrentSerializedCustomState();
       state.phone = phones.akh;
       state.phones = { ...phones };
+      state.addresses = { ...addresses };
       state.customLogo = customLogoDataUrl;
       state.updatedAt = Date.now();
       if (categoriesCustomized) state.categories = CATEGORIES.map(catSer);
@@ -4214,6 +4268,18 @@
       msg.style.opacity = '1';
     };
 
+    window.saveAdminAddress = function(village) {
+      if (!isAdmin || !ALL_V.includes(village)) return;
+      const val = document.getElementById('admin-address-input-' + village).value.trim();
+      if (!val) return;
+      addresses[village] = val;
+      updatePhoneDisplayEverywhere();
+      saveCustomStateEverywhere(null, null);
+      const msg = document.getElementById('copy-status-msg');
+      document.getElementById('copy-status-text').textContent = 'Адрес для ' + VILLAGE_NAMES[village] + ' обновлён!';
+      msg.style.opacity = '1';
+    };
+
     window.openAdminLoginModal = function() {
       const modal = document.getElementById('admin-login-modal');
       document.getElementById('admin-login-error').classList.add('hidden');
@@ -4282,7 +4348,21 @@
     function syncAdminOpenBtn() {
       const btn = document.getElementById('admin-open-btn');
       if (btn) btn.classList.toggle('show', !!isAdmin);
+      const va = document.getElementById('admin-viewas');
+      if (va) { va.classList.toggle('hidden', !isAdmin); va.classList.toggle('flex', !!isAdmin); }
+      if (!isAdmin && adminViewAs) { adminViewAs = null; syncViewAsUI(); applyVillage(); }
     }
+    function syncViewAsUI() {
+      document.querySelectorAll('[data-viewas]').forEach(b => {
+        b.classList.toggle('on', (b.getAttribute('data-viewas') || null) === adminViewAs);
+      });
+    }
+    window.setAdminViewAs = function(v) {
+      if (!isAdmin) return;
+      adminViewAs = ALL_V.includes(v) ? v : null;
+      syncViewAsUI();
+      applyVillage();
+    };
     window.openAdminPanel = function() {
       if (!isAdmin) return;
       document.getElementById('admin-panel-sheet').style.transform = '';
@@ -4842,11 +4922,30 @@
       syncModalBlurBodyState();
     };
 
-    function applyVillage() {
+    let infoToastTimer = 0;
+    function showInfoToast(text) {
+      const t = document.getElementById('info-toast');
+      if (!t) return;
+      document.getElementById('info-toast-text').textContent = text;
+      t.classList.add('show');
+      clearTimeout(infoToastTimer);
+      infoToastTimer = setTimeout(() => t.classList.remove('show'), 5500);
+    }
+    // Убирает из корзины позиции, которые стали недоступны в выбранном населённом пункте, и говорит об этом
+    function pruneUnavailableCart() {
+      const gone = [];
       cart = cart.filter(e => {
         const it = MENU_ITEMS.find(i => i.id === e.key);
-        return it && itemVisible(it);
+        if (it && !itemVisible(it)) { gone.push(it.name); return false; }
+        return true;
       });
+      if (!gone.length) return;
+      const names = gone.slice(0, 2).map(n => '«' + n + '»').join(', ') + (gone.length > 2 ? ' и ещё ' + (gone.length - 2) : '');
+      showInfoToast((gone.length > 1 ? 'Позиции недоступны' : 'Позиция недоступна') + ' в вашем населённом пункте: ' + names);
+    }
+
+    function applyVillage() {
+      pruneUnavailableCart();
       updateVillageChip();
       updatePhoneDisplayEverywhere();
       renderCategoryStrip();
@@ -4898,7 +4997,7 @@
       if (!el) return;
       villageHintFor = near;
       document.getElementById('village-hint-title').textContent = 'Вы ближе к ' + VILLAGE_NAMES[near];
-      document.getElementById('village-hint-text').textContent = 'Лучше выбрать это село — тогда будет номер вашего заведения.';
+      document.getElementById('village-hint-text').textContent = 'Лучше выбрать этот населённый пункт — тогда будет номер вашего заведения.';
       document.getElementById('village-hint-switch').textContent = 'Выбрать';
       el.classList.add('show');
       document.documentElement.style.setProperty('--hint-h', Math.max(0, el.offsetHeight - 4) + 'px');
@@ -4942,16 +5041,60 @@
         return it && itemVisible(it) && test(it);
       });
     }
+    let sauceNoteOn = false;
+    function setSauceNote(show, immediate) {
+      const note = document.getElementById('cart-sauce-note');
+      if (!note || sauceNoteOn === show) return;
+      sauceNoteOn = show;
+      const card = note.firstElementChild;
+      clearTimeout(note._t);
+      if (show) {
+        note.classList.remove('hidden');
+        note.style.cssText = '';
+        card.style.cssText = '';
+        const target = note.offsetHeight;
+        if (immediate || !target) return;
+        const mb = parseFloat(getComputedStyle(note).marginBottom) || 0;
+        note.style.overflow = 'hidden';
+        note.style.height = '0px';
+        note.style.marginBottom = '0px';
+        note.style.opacity = '0';
+        void note.offsetHeight;
+        note.style.transition =
+          `height ${CART_ENTER_MS}ms ${SMOOTH_EASE}, margin-bottom ${CART_ENTER_MS}ms ${SMOOTH_EASE}, opacity ${Math.round(CART_ENTER_MS * 0.75)}ms ease`;
+        note.style.height = target + 'px';
+        note.style.marginBottom = mb + 'px';
+        note.style.opacity = '1';
+        note.classList.add('is-in');
+        note._t = setTimeout(() => { note.style.cssText = ''; note.classList.remove('is-in'); }, CART_ENTER_MS + 120);
+      } else {
+        if (immediate) { note.classList.add('hidden'); note.style.cssText = ''; card.style.cssText = ''; return; }
+        note.classList.remove('is-in');
+        note.style.overflow = 'hidden';
+        note.style.height = note.offsetHeight + 'px';
+        card.style.transform = 'translate3d(-110%, 0, 0)';
+        card.style.filter = 'blur(12px)';
+        card.style.opacity = '0';
+        note.style.transition =
+          `height ${CART_LEAVE_MS}ms ${SMOOTH_EASE} 110ms, margin-bottom ${CART_LEAVE_MS}ms ${SMOOTH_EASE} 110ms, opacity ${Math.round(CART_LEAVE_MS * 0.7)}ms ease 110ms`;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          note.style.height = '0px';
+          note.style.marginBottom = '0px';
+          note.style.opacity = '0';
+        }));
+        note._t = setTimeout(() => { note.classList.add('hidden'); note.style.cssText = ''; card.style.cssText = ''; }, CART_LEAVE_MS + 260);
+      }
+    }
     function updateSauceNote() {
+      // показываем только если в корзине есть ролл/сет и ещё нет ни одного соуса
       const needSauce = saucesAvailable()
         && cartHasCat(it => ROLL_CATS.has(it.category))
         && !cartHasCat(it => it.category === 'sauces');
-      const note = document.getElementById('cart-sauce-note');
-      if (note) note.classList.toggle('hidden', !needSauce);
-      if (!needSauce) hideSauceToast(false);   // соус уже в корзине (или роллов нет) — всплывашка не нужна
+      setSauceNote(needSauce);
+      if (!needSauce) hideSauceToast(false);
     }
     function maybeShowSauceToast(item) {
-      if (sauceToastDismissed || currentTab !== 'menu' || !item) return;
+      if (currentTab !== 'menu' || !item) return;
       if (!ROLL_CATS.has(item.category) || !saucesAvailable()) return;
       if (cartHasCat(it => it.category === 'sauces')) return;
       const t = document.getElementById('sauce-toast');
@@ -4960,12 +5103,68 @@
       clearTimeout(sauceToastTimer);
       sauceToastTimer = setTimeout(() => hideSauceToast(false), 7000);
     }
-    window.hideSauceToast = function(manual) {
-      if (manual) sauceToastDismissed = true;
+    window.hideSauceToast = function() {
       clearTimeout(sauceToastTimer);
       const t = document.getElementById('sauce-toast');
-      if (t) t.classList.remove('show');
+      if (!t) return;
+      const swiped = !!(t.style.transform || t.style.filter);
+      t.classList.remove('show', 'dragging');
+      if (swiped) {   // закрыли свайпом — сбрасываем мгновенно, без «возврата» на место
+        t.style.transition = 'none';
+        t.style.transform = ''; t.style.filter = ''; t.style.opacity = '';
+        void t.offsetWidth;
+        t.style.transition = '';
+      }
     };
+
+    // Свайп влево/вправо закрывает всплывашку: она уезжает вбок и растворяется с размытием
+    function initSauceToastSwipe() {
+      const el = document.getElementById('sauce-toast');
+      if (!el) return;
+      let sx = 0, sy = 0, dx = 0, down = false, drag = false, pid = null;
+      el.addEventListener('pointerdown', e => {
+        if (!el.classList.contains('show')) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        down = true; drag = false; dx = 0; sx = e.clientX; sy = e.clientY; pid = e.pointerId;
+      });
+      el.addEventListener('pointermove', e => {
+        if (!down || e.pointerId !== pid) return;
+        const mx = e.clientX - sx, my = e.clientY - sy;
+        if (!drag) {
+          if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.2) {
+            drag = true;
+            el.classList.add('dragging');
+            clearTimeout(sauceToastTimer);
+            try { el.setPointerCapture(pid); } catch (_) {}
+          } else return;
+        }
+        dx = mx;
+        el.style.transform = `translate3d(${dx}px, 0, 0)`;
+        el.style.filter = `blur(${(Math.min(1, Math.abs(dx) / 140) * 6).toFixed(1)}px)`;
+        el.style.opacity = String(1 - Math.min(0.6, Math.abs(dx) / 320));
+      });
+      const end = () => {
+        if (!down) return;
+        down = false;
+        if (!drag) return;
+        drag = false;
+        el.classList.remove('dragging');
+        if (Math.abs(dx) > 70) {
+          const dir = dx < 0 ? -1 : 1;
+          el.style.transition = 'transform 0.5s var(--ios-smooth), opacity 0.45s ease, filter 0.45s ease';
+          el.style.transform = `translate3d(${dir * 120}%, 0, 0)`;
+          el.style.filter = 'blur(12px)';
+          el.style.opacity = '0';
+          setTimeout(() => hideSauceToast(false), 480);
+        } else {
+          el.style.transform = ''; el.style.filter = ''; el.style.opacity = '';
+          sauceToastTimer = setTimeout(() => hideSauceToast(false), 5000);
+        }
+      };
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointercancel', end);
+    }
+
     window.goToSauces = function() {
       hideSauceToast(false);
       const sheetOpen = document.getElementById('dish-sheet-modal').classList.contains('open');
@@ -4983,6 +5182,7 @@
       renderMenu('');
       syncCartUI(false);
       initVillage();
+      initSauceToastSwipe();
       const catStripEl = document.getElementById('expanded-cat-strip');
       if (catStripEl) {
         catStripEl.addEventListener('wheel', (e) => {
