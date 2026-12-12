@@ -700,6 +700,10 @@
     }
     .admin-row:hover { background: rgba(255,255,255,0.13); }
     .admin-row:active { transform: scale(0.98); }
+    .admin-row-static { flex-direction: column; align-items: stretch; gap: 11px; cursor: default; }
+    .admin-row-static:hover { background: rgba(255,255,255,0.07); }
+    .admin-row-static:active { transform: none; }
+    .admin-open-btn.viewing::after { content: ''; position: absolute; top: 3px; right: 3px; width: 10px; height: 10px; border-radius: 50%; background: #fb923c; box-shadow: 0 0 0 2px rgba(20,21,24,0.92); }
     .admin-row-ico {
       width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
       background: linear-gradient(135deg, rgba(229,57,26,0.35), rgba(242,92,34,0.2)); color: #fb923c;
@@ -945,13 +949,6 @@
                 <!-- Контактный блок справа -->
                 <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 sm:gap-4 lg:gap-2.5 w-full lg:w-auto justify-center items-center lg:items-end text-sm">
                   
-                  <div id="admin-viewas" class="hidden items-center gap-0.5 p-1 rounded-full ios-dock-glass" role="group" aria-label="Смотреть как житель">
-                    <span class="pl-2.5 pr-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">Вид</span>
-                    <button type="button" data-viewas="" onclick="setAdminViewAs(null)" class="viewas-btn on">Все</button>
-                    <button type="button" data-viewas="akh" onclick="setAdminViewAs('akh')" class="viewas-btn">Ахтанизовская</button>
-                    <button type="button" data-viewas="sta" onclick="setAdminViewAs('sta')" class="viewas-btn">Старотитаровская</button>
-                  </div>
-
                   <button id="village-chip" type="button" onclick="openVillageModal(false)" class="group flex items-center gap-3 ios-dock-glass hover:bg-white/15 rounded-full py-1.5 pl-2 pr-3.5 transition cursor-pointer">
                     <span class="w-8 h-8 rounded-full bg-gradient-to-br from-[#e5391a] to-[#f25c22] flex items-center justify-center text-white shadow-md shrink-0">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
@@ -1346,6 +1343,17 @@
           <span class="admin-row-ico"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg></span>
           <span class="admin-row-body"><span class="admin-row-title">Изменить логотип</span><span class="admin-row-sub">Загрузить своё изображение</span></span>
         </button>
+        <div class="admin-row admin-row-static">
+          <div class="flex items-center gap-3.5">
+            <span class="admin-row-ico"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+            <span class="admin-row-body"><span class="admin-row-title">Вид сайта</span><span id="admin-viewas-sub" class="admin-row-sub">Показаны все позиции</span></span>
+          </div>
+          <div id="admin-viewas" class="flex items-center gap-0.5 p-1 rounded-full bg-black/30" role="group" aria-label="Смотреть глазами жителя">
+            <button type="button" data-viewas="" onclick="setAdminViewAs(null)" class="viewas-btn flex-1 on">Все</button>
+            <button type="button" data-viewas="akh" onclick="setAdminViewAs('akh')" class="viewas-btn flex-1">Ахтанизовская</button>
+            <button type="button" data-viewas="sta" onclick="setAdminViewAs('sta')" class="viewas-btn flex-1">Старотитаровская</button>
+          </div>
+        </div>
         <button type="button" onclick="closeAdminPanel(); logoutAdmin();" class="admin-row admin-row-danger">
           <span class="admin-row-ico"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg></span>
           <span class="admin-row-body"><span class="admin-row-title">Выйти из режима управления</span><span class="admin-row-sub">Вернуться к обычному просмотру</span></span>
@@ -4348,20 +4356,23 @@
     function syncAdminOpenBtn() {
       const btn = document.getElementById('admin-open-btn');
       if (btn) btn.classList.toggle('show', !!isAdmin);
-      const va = document.getElementById('admin-viewas');
-      if (va) { va.classList.toggle('hidden', !isAdmin); va.classList.toggle('flex', !!isAdmin); }
       if (!isAdmin && adminViewAs) { adminViewAs = null; syncViewAsUI(); applyVillage(); }
     }
     function syncViewAsUI() {
       document.querySelectorAll('[data-viewas]').forEach(b => {
         b.classList.toggle('on', (b.getAttribute('data-viewas') || null) === adminViewAs);
       });
+      const sub = document.getElementById('admin-viewas-sub');
+      if (sub) sub.textContent = adminViewAs ? 'Сейчас: как видит житель, ' + VILLAGE_NAMES[adminViewAs] : 'Показаны все позиции';
+      const ob = document.getElementById('admin-open-btn');
+      if (ob) ob.classList.toggle('viewing', !!adminViewAs);
     }
     window.setAdminViewAs = function(v) {
       if (!isAdmin) return;
       adminViewAs = ALL_V.includes(v) ? v : null;
       syncViewAsUI();
       applyVillage();
+      setTimeout(closeAdminPanel, 380);   // закрываем меню, чтобы сразу увидеть результат
     };
     window.openAdminPanel = function() {
       if (!isAdmin) return;
