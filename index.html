@@ -374,7 +374,7 @@
     .gal-slide { position:absolute; top:0; height:100%; width:100%; pointer-events:none; }
     #sheet-dish-img-prev { left:-100%; } #sheet-dish-img { left:0; } #sheet-dish-img-next { left:100%; }
     .gal-dots { position:absolute; left:0; right:0; bottom:10px; display:flex; justify-content:center; gap:6px; z-index:11; pointer-events:none; }
-    .gal-dots i { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.35); transition:background .25s, transform .25s; }
+    .gal-dots i { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.35); transition:background .45s ease, transform .55s var(--ios-fluid); will-change:transform; }
     .gal-dots i.on { background:#fff; transform:scale(1.25); }
     .gal-admin { position:absolute; left:10px; bottom:10px; z-index:12; display:flex; gap:6px; }
     .gal-pill { font-size:11px; font-weight:800; color:#fff; padding:5px 10px; border-radius:999px; background:rgba(20,20,24,.62); border:0 solid transparent; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); cursor:pointer; }
@@ -823,10 +823,21 @@
     }
     .hero-banner.has-action { cursor: pointer; }
     .hero-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-    .hero-dots { display: none; justify-content: center; gap: 6px; margin-top: 14px; }
+    .hero-dots { display: none; justify-content: center; align-items: center; gap: 6px; margin-top: 14px; height: 8px; }
     .hero-multi .hero-dots { display: flex; }
-    .hero-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.35); transition: background 0.25s, transform 0.25s; }
-    .hero-dots i.on { background: #fff; transform: scale(1.25); }
+    .hero-dots i {
+      position: relative; display: block; width: 6px; height: 6px; border-radius: 999px; overflow: hidden;
+      background: rgba(255,255,255,0.35);
+      transition: width 0.55s var(--ios-fluid), height 0.55s var(--ios-fluid), background 0.45s ease;
+    }
+    .hero-dots i b {
+      position: absolute; inset: 0; border-radius: inherit; background: #fff; opacity: 0;
+      transform: scaleX(0); transform-origin: left center; transition: opacity 0.3s ease;
+    }
+    .hero-dots i.on { width: 7.5px; height: 7.5px; background: #fff; }
+    .hero-dots i.on b { opacity: 1; }
+    /* Идёт автопереход: точка вытягивается в пилюлю чуть темнее, а белая заливка идёт слева направо за время показа */
+    .hero-dots i.on.timing { width: 30px; height: 6px; background: rgba(255,255,255,0.5); }
 
     /* Плашка про соусы в корзине: появляется/исчезает так же, как позиции корзины */
     .sauce-note { will-change: height, opacity; }
@@ -3539,8 +3550,15 @@
       document.getElementById('sheet-dish-img-prev').src = n > 1 ? at(i - 1) : '';
       document.getElementById('sheet-dish-img-next').src = n > 1 ? at(i + 1) : '';
       document.getElementById('sheet-dish-img').alt = galItem.name;
-      const dots = document.getElementById('sheet-gal-dots');
-      dots.innerHTML = n > 1 ? l.map((_, k) => `<i class="${k === ((i % n) + n) % n ? 'on' : ''}"></i>`).join('') : '';
+      galDotsSet(n, ((i % n) + n) % n);
+    }
+    // Точки создаются один раз на набор фото, дальше только переключается класс — поэтому переход плавный
+    function galDotsSet(n, idx) {
+      const d = document.getElementById('sheet-gal-dots');
+      if (!d) return;
+      const want = n > 1 ? n : 0;
+      if (d.children.length !== want) d.innerHTML = '<i></i>'.repeat(want);
+      Array.from(d.children).forEach((el, k) => el.classList.toggle('on', k === idx));
     }
     function galInit(item) {
       galItem = item; galIdx = 0;
@@ -3562,6 +3580,7 @@
       const n = galList(galItem).length;
       if (n < 2 || galBusy) return;
       galBusy = true;
+      galDotsSet(n, (((galIdx + dir) % n) + n) % n);
       const tr = document.getElementById('sheet-gal-track'), w = tr.parentElement.clientWidth;
       tr.style.transition = 'transform .34s cubic-bezier(.22,.8,.24,1)';
       tr.style.transform = `translate3d(${-dir * w}px,0,0)`;
@@ -3644,7 +3663,7 @@
     }
     window.handleGalleryFile = async function(ev) {
       const f = ev.target.files && ev.target.files[0]; if (!f) return;
-      try { galShowPending(await compressImageToDataURL(f, 460, 0.8, false)); document.getElementById('gal-add-url').value = ''; } catch (e) {}
+      try { galShowPending(await compressImageSmart(f, { maxDim: 900, quality: 0.88, maxChars: 150000 })); document.getElementById('gal-add-url').value = ''; } catch (e) {}
       ev.target.value = '';
     };
     window.onGalleryUrlInput = function() { galShowPending(document.getElementById('gal-add-url').value.trim()); };
@@ -3872,13 +3891,81 @@
       });
     }
 
+    // Качественное сжатие: пошаговое уменьшение (вдвое за шаг) + высокое сглаживание,
+    // качество JPEG снижается только если файл не влезает в лимит — иначе остаётся высоким.
+    function compressImageSmart(file, o) {
+      o = o || {};
+      const maxDim = o.maxDim || 900, q0 = o.quality || 0.88, maxChars = o.maxChars || 150000, minQ = o.minQ || 0.7;
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('File read error'));
+        reader.onload = e => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Image decode error'));
+          img.onload = () => {
+            const W = img.naturalWidth || 800, H = img.naturalHeight || 800;
+            let dim = Math.min(maxDim, Math.max(W, H));
+            let best = '';
+            for (let attempt = 0; attempt < 5; attempt++) {
+              const scale = Math.min(dim / W, dim / H, 1);
+              const w = Math.max(1, Math.round(W * scale)), h = Math.max(1, Math.round(H * scale));
+              let src = img, sw = W, sh = H;
+              while (sw / 2 > w) {
+                const t = document.createElement('canvas');
+                t.width = Math.max(1, Math.round(sw / 2)); t.height = Math.max(1, Math.round(sh / 2));
+                const tx = t.getContext('2d');
+                tx.imageSmoothingEnabled = true; tx.imageSmoothingQuality = 'high';
+                tx.drawImage(src, 0, 0, t.width, t.height);
+                src = t; sw = t.width; sh = t.height;
+              }
+              const c = document.createElement('canvas');
+              c.width = w; c.height = h;
+              const ctx = c.getContext('2d');
+              ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+              ctx.fillStyle = '#18191c'; ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(src, 0, 0, w, h);
+              for (let q = q0; q >= minQ - 1e-6; q -= 0.04) {
+                const out = c.toDataURL('image/jpeg', q);
+                best = out;
+                if (out.length <= maxChars) return resolve(out);
+              }
+              dim = Math.round(dim * 0.85);
+            }
+            resolve(best);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     // =========================================================================
     // КАРУСЕЛЬ: карточка ресторана (всегда первая) + баннеры из админки
     // =========================================================================
     const BANNER_STATE_LIMIT = 900000;   // облачный документ Firestore ограничен ~1 МБ — оставляем запас
-    let BANNERS = [];                    // { id, image, type: none|category|item|url, target, seconds, villages }
+    // ---- ТЕСТОВЫЕ БАННЕРЫ-ЗАГЛУШКИ (2 шт.). Пока админ ничего не менял в «Баннеры», показываются они.
+    // Удалить их можно в админ-меню → «Баннеры» → «Изменить» → «Удалить», либо убрать вызов demoBanners() ниже.
+    function demoBannerSvg(title, sub, c1, c2) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">`
+        + `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>`
+        + `<rect width="800" height="600" fill="url(#g)"/>`
+        + `<circle cx="690" cy="110" r="170" fill="#fff" fill-opacity="0.10"/><circle cx="90" cy="520" r="210" fill="#fff" fill-opacity="0.08"/>`
+        + `<text x="400" y="285" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="64" fill="#fff">${title}</text>`
+        + `<text x="400" y="355" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="600" font-size="30" fill="#fff" fill-opacity="0.9">${sub}</text>`
+        + `</svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+    function demoBanners() {
+      return [
+        { id: 'demo_1', image: demoBannerSvg('БАННЕР 1', 'Нажмите — откроются сеты', '#e5391a', '#f6b928'), type: 'category', target: 'sets', seconds: 6, villages: ['akh', 'sta'] },
+        { id: 'demo_2', image: demoBannerSvg('БАННЕР 2', 'Нажмите — откроются соусы', '#1f6f8b', '#6a2c91'), type: 'category', target: 'sauces', seconds: 8, villages: ['akh', 'sta'] }
+      ];
+    }
+    let BANNERS = demoBanners();         // { id, image, type: none|category|item|url, target, seconds, villages }
+    let bannersTouched = false;          // админ уже сам менял баннеры (тогда заглушки не нужны, даже если список пуст)
     let heroSeconds = 10;                // сколько секунд держится карточка ресторана
     let heroList = [];                   // баннеры, видимые сейчас
+    let heroSlides = [];                 // все слайды по порядку: карточка ресторана + баннеры
     let heroSig = '';
     let heroIdx = 0, heroHeld = false, heroTimer = 0, heroInView = true, heroDragging = false, heroPrevTab = 'menu', heroSuppressClick = false;
 
@@ -3903,15 +3990,19 @@
     }
     function bannerHasAction(b) { return b.type !== 'none' && !!b.target; }
 
+    const heroMod = k => { const n = heroSlides.length; return ((k % n) + n) % n; };
+
     function renderHero() {
       const track = document.getElementById('hero-track');
       const carousel = document.getElementById('hero-carousel');
       if (!track || !carousel) return;
       heroList = BANNERS.filter(bannerShown);
       const sig = JSON.stringify(heroList.map(b => [b.id, b.image.length, b.image.slice(-24), b.type, b.target, b.seconds])) + '|' + heroSeconds;
-      if (sig === heroSig) { heroSchedule(); return; }     // ничего не изменилось — не пересобираем (нет мерцания)
+      if (sig === heroSig) return;                          // ничего не изменилось — не пересобираем (нет мерцания, таймер не сбрасывается)
       heroSig = sig;
+      const card = track.querySelector('.hero-card');
       track.querySelectorAll('.hero-banner').forEach(el => el.remove());
+      const els = [card];
       heroList.forEach(b => {
         const el = document.createElement('div');
         el.className = 'hero-slide hero-banner' + (bannerHasAction(b) ? ' has-action' : '');
@@ -3920,43 +4011,103 @@
         img.alt = ''; img.draggable = false; img.decoding = 'async'; img.src = b.image;
         el.appendChild(img);
         track.appendChild(el);
+        els.push(el);
       });
-      const n = 1 + heroList.length;
+      heroSlides = els;
+      const n = els.length;
       carousel.classList.toggle('hero-multi', n > 1);
       if (heroIdx >= n) heroIdx = 0;
-      heroGo(heroIdx, false);
+      heroArrange(heroIdx, 1);
+      heroSnap();
+      heroBuildDots(n);
       heroSchedule();
     }
 
-    function updateHeroDots() {
-      const dots = document.getElementById('hero-dots');
-      if (!dots) return;
-      const n = 1 + heroList.length;
-      dots.innerHTML = n > 1 ? Array.from({ length: n }, (_, k) => `<i class="${k === heroIdx ? 'on' : ''}"></i>`).join('') : '';
+    // Кольцо без клонов: перед движением ставим текущий слайд и его соседа в нужную сторону рядом друг с другом
+    function heroArrange(cur, dir) {
+      const track = document.getElementById('hero-track');
+      const n = heroSlides.length;
+      if (!track || !n) return;
+      const seq = [];
+      if (n > 1 && dir < 0) seq.push(heroSlides[heroMod(cur - 1)]);
+      seq.push(heroSlides[cur]);
+      if (n > 1 && dir > 0) seq.push(heroSlides[heroMod(cur + 1)]);
+      for (let k = 1; k < n; k++) { const e = heroSlides[heroMod(cur + k)]; if (!seq.includes(e)) seq.push(e); }
+      const same = Array.from(track.children).every((e, i) => e === seq[i]) && track.children.length === seq.length;
+      if (!same) seq.forEach(e => track.appendChild(e));
+    }
+    // Мгновенно показать текущий слайд (без анимации)
+    function heroSnap() {
+      const track = document.getElementById('hero-track');
+      const cur = heroSlides[heroIdx];
+      if (!track || !cur) return;
+      track.style.transition = 'none';
+      track.style.transform = `translate3d(${-cur.offsetLeft}px, 0, 0)`;
+      void track.offsetWidth;
+      track.style.transition = '';
+    }
+    // Плавный переход к соседу (dir: +1 вперёд, -1 назад), всегда по кругу
+    function heroAdvance(dir) {
+      const track = document.getElementById('hero-track');
+      const n = heroSlides.length;
+      if (!track || n < 2) return;
+      heroArrange(heroIdx, dir);
+      heroSnap();
+      const nextIdx = heroMod(heroIdx + dir);
+      track.style.transform = `translate3d(${-heroSlides[nextIdx].offsetLeft}px, 0, 0)`;
+      heroIdx = nextIdx;
+      heroSetActive(heroIdx);
     }
 
-    function heroGo(i, animate) {
-      const track = document.getElementById('hero-track');
-      if (!track || !track.children.length) return;
-      heroIdx = Math.max(0, Math.min(i, track.children.length - 1));
-      track.style.transition = animate ? '' : 'none';
-      track.style.transform = `translate3d(${-track.children[heroIdx].offsetLeft}px, 0, 0)`;
-      if (!animate) { void track.offsetWidth; track.style.transition = ''; }
-      updateHeroDots();
+    // ----- индикатор: точки -> активная точка превращается в пилюлю с заливкой по времени -----
+    function heroDotEls() { const d = document.getElementById('hero-dots'); return d ? Array.from(d.children) : []; }
+    function heroBuildDots(n) {
+      const d = document.getElementById('hero-dots');
+      if (!d) return;
+      if (d.children.length !== (n > 1 ? n : 0)) d.innerHTML = n > 1 ? '<i><b></b></i>'.repeat(n) : '';
+      heroSetActive(heroIdx);
+    }
+    function heroSetActive(idx) {
+      heroDotEls().forEach((el, k) => {
+        el.classList.toggle('on', k === idx);
+        if (k !== idx) el.classList.remove('timing');
+      });
+    }
+    function heroProgressStart(secs) {
+      const d = heroDotEls()[heroIdx];
+      if (!d) return;
+      const b = d.firstElementChild;
+      b.style.transition = 'none';
+      b.style.transform = 'scaleX(0)';
+      void b.offsetWidth;
+      d.classList.add('timing');
+      b.style.transition = `transform ${secs}s linear, opacity 0.3s ease`;
+      b.style.transform = 'scaleX(1)';
+    }
+    function heroProgressStop() {
+      heroDotEls().forEach(d => {
+        if (!d.classList.contains('timing')) return;
+        d.classList.remove('timing');
+        const b = d.firstElementChild;
+        b.style.transition = 'transform 0.3s ease-out, opacity 0.3s ease';
+        b.style.transform = 'scaleX(1)';        // схлопывается в сплошную белую точку
+      });
     }
 
     function heroSchedule() {
       clearTimeout(heroTimer);
-      const n = 1 + heroList.length;
+      heroProgressStop();
+      const n = heroSlides.length;
       if (n < 2 || heroHeld || heroDragging || currentTab !== 'menu' || document.hidden || !heroInView) return;
       const secs = heroIdx === 0 ? heroSeconds : ((heroList[heroIdx - 1] && heroList[heroIdx - 1].seconds) || 10);
-      heroTimer = setTimeout(() => { heroGo((heroIdx + 1) % n, true); heroSchedule(); }, secs * 1000);
+      heroProgressStart(secs);
+      heroTimer = setTimeout(() => { heroAdvance(1); heroSchedule(); }, secs * 1000);
     }
 
     // Вернулся из корзины в меню — снова можно крутить автоматически
     function heroOnTab(tab) {
       if (tab === 'menu') { if (heroPrevTab === 'cart') heroHeld = false; heroPrevTab = 'menu'; heroSchedule(); }
-      else { heroPrevTab = tab; clearTimeout(heroTimer); }
+      else { heroPrevTab = tab; clearTimeout(heroTimer); heroProgressStop(); }
     }
 
     function heroBannerTap(id) {
@@ -3979,10 +4130,19 @@
       const carousel = document.getElementById('hero-carousel');
       if (!vp || !track || !carousel) return;
       heroBound = true;
-      let down = false, drag = false, sx = 0, sy = 0, dx = 0, base = 0, pid = null, lastX = 0, lastT = 0, vx = 0;
+      let down = false, drag = false, sx = 0, sy = 0, dx = 0, pid = null, lastX = 0, lastT = 0, vx = 0, prepDir = 0, base = 0, dist = 0;
+
+      // подготовить соседа с нужной стороны; положение текущего слайда на экране не меняется
+      const prepare = dir => {
+        heroArrange(heroIdx, dir);
+        prepDir = dir;
+        const cur = heroSlides[heroIdx], nb = heroSlides[heroMod(heroIdx + dir)];
+        base = cur.offsetLeft;
+        dist = Math.abs(nb.offsetLeft - base);
+      };
 
       vp.addEventListener('pointerdown', e => {
-        if (track.children.length < 2) return;
+        if (heroSlides.length < 2) return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         down = true; drag = false; dx = 0; sx = lastX = e.clientX; sy = e.clientY; lastT = performance.now(); vx = 0; pid = e.pointerId;
       });
@@ -3993,8 +4153,9 @@
           if (Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my) * 1.2) {
             drag = true; heroDragging = true;
             clearTimeout(heroTimer);
-            base = track.children[heroIdx].offsetLeft;
+            heroProgressStop();                        // пока пользователь листает сам — таймера и пилюли нет
             track.style.transition = 'none';
+            prepare(mx < 0 ? 1 : -1);
             try { vp.setPointerCapture(pid); } catch (_) {}
           } else {
             if (Math.abs(my) > 10) down = false;
@@ -4004,10 +4165,9 @@
         const now = performance.now();
         if (now - lastT > 0) vx = (e.clientX - lastX) / (now - lastT);
         lastX = e.clientX; lastT = now;
+        if (mx !== 0 && (mx < 0 ? 1 : -1) !== prepDir) prepare(mx < 0 ? 1 : -1);   // палец пошёл в другую сторону
         dx = mx;
-        const n = track.children.length;
-        const atEdge = (heroIdx === 0 && mx > 0) || (heroIdx === n - 1 && mx < 0);
-        const eff = atEdge ? mx * 0.35 : mx;           // у краёв — сопротивление
+        const eff = Math.max(-dist, Math.min(dist, mx));
         track.style.transform = `translate3d(${-base + eff}px, 0, 0)`;
       });
       const end = () => {
@@ -4016,12 +4176,17 @@
         if (!drag) return;
         drag = false; heroDragging = false;
         heroSuppressClick = true; setTimeout(() => { heroSuppressClick = false; }, 350);
-        const n = track.children.length;
         const w = vp.clientWidth || 300;
-        let target = heroIdx;
-        if (Math.abs(dx) > w * 0.2 || Math.abs(vx) > 0.45) target = Math.max(0, Math.min(n - 1, heroIdx + (dx < 0 ? 1 : -1)));
-        if (target !== heroIdx) heroHeld = true;        // пользователь сам пролистал — держим этот баннер
-        heroGo(target, true);
+        const fast = Math.abs(vx) > 0.45;
+        const dir = fast ? (vx < 0 ? 1 : -1) : (dx < 0 ? 1 : -1);
+        const commit = (Math.abs(dx) > w * 0.2 || fast) && dir === prepDir;
+        track.style.transition = '';
+        if (commit) {
+          heroIdx = heroMod(heroIdx + prepDir);
+          heroHeld = true;                              // пользователь сам пролистал — держим этот баннер, таймер не идёт
+          heroSetActive(heroIdx);
+        }
+        track.style.transform = `translate3d(${-heroSlides[heroIdx].offsetLeft}px, 0, 0)`;
         heroSchedule();
       };
       vp.addEventListener('pointerup', end);
@@ -4032,7 +4197,7 @@
         if (el) heroBannerTap(el.getAttribute('data-bid'));
       }, true);
 
-      window.addEventListener('resize', () => heroGo(heroIdx, false), { passive: true });
+      window.addEventListener('resize', heroSnap, { passive: true });
       document.addEventListener('visibilitychange', heroSchedule);
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(en => { heroInView = en[0].isIntersecting; heroSchedule(); }, { threshold: 0.2 }).observe(carousel);
@@ -4070,20 +4235,15 @@
     }
     function commitBanners(list, sec) {
       const probe = getCurrentSerializedCustomState();
-      probe.banners = list.map(bannerSer); probe.heroSeconds = sec;
+      probe.banners = list.map(bannerSer); probe.heroSeconds = sec; probe.bannersTouched = true;
       if (JSON.stringify(probe).length > BANNER_STATE_LIMIT) return false;
-      BANNERS = list; heroSeconds = sec;
+      BANNERS = list; heroSeconds = sec; bannersTouched = true;
       saveCustomStateEverywhere(null, null);
       renderHero();
       return true;
     }
-    async function compressBanner(file) {
-      let out = '';
-      for (const [d, q] of [[900, 0.74], [760, 0.68], [640, 0.62], [520, 0.58]]) {
-        out = await compressImageToDataURL(file, d, q, false);
-        if (out.length <= 120000) break;
-      }
-      return out;
+    function compressBanner(file) {
+      return compressImageSmart(file, { maxDim: 1100, quality: 0.86, maxChars: 130000, minQ: 0.62 });
     }
 
     window.openBannerManager = function() {
@@ -4245,6 +4405,7 @@
         phones: { ...phones },
         addresses: { ...addresses },
         banners: BANNERS.map(bannerSer),
+        bannersTouched,
         heroSeconds,
         customLogo: customLogoDataUrl,
         addedItems: [],
@@ -4263,6 +4424,7 @@
       base.phones = { ...phones };
       base.addresses = { ...addresses };
       base.banners = BANNERS.map(bannerSer);
+      base.bannersTouched = bannersTouched;
       base.heroSeconds = heroSeconds;
       base.customLogo = customLogoDataUrl;
       if (!Array.isArray(base.addedItems)) base.addedItems = [];
@@ -4276,7 +4438,8 @@
       if (!parsed || typeof parsed !== 'object') return false;
       let changed = false;
 
-      if (Array.isArray(parsed.banners)) {
+      if (parsed.bannersTouched) bannersTouched = true;
+      if (Array.isArray(parsed.banners) && (parsed.banners.length || parsed.bannersTouched)) {
         const nextB = parsed.banners.map(bannerNormalize).filter(Boolean);
         if (JSON.stringify(nextB) !== JSON.stringify(BANNERS.map(bannerSer))) { BANNERS = nextB; changed = true; }
       }
@@ -4570,6 +4733,7 @@
       state.phones = { ...phones };
       state.addresses = { ...addresses };
       state.banners = BANNERS.map(bannerSer);
+      state.bannersTouched = bannersTouched;
       state.heroSeconds = heroSeconds;
       state.customLogo = customLogoDataUrl;
       state.updatedAt = Date.now();
@@ -5275,7 +5439,7 @@
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       try {
-        const dataUrl = await compressImageToDataURL(file, 460, 0.78, false);
+        const dataUrl = await compressImageSmart(file, { maxDim: 900, quality: 0.88, maxChars: 150000 });
         document.getElementById('edit-item-preview').src = dataUrl;
         document.getElementById('edit-item-photo-url').value = dataUrl;
       } catch (e) {}
