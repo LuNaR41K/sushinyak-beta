@@ -3440,7 +3440,7 @@ video {
                     </span>
                   </button>
 
-                  <div class="flex items-center gap-3 ios-dock-glass rounded-full py-1.5 pl-2 pr-4">
+                  <button type="button" disabled id="address-trigger" onclick="openAddressModal()" class="flex items-center gap-3 ios-dock-glass rounded-full py-1.5 pl-2 pr-4">
                     <span class="w-8 h-8 rounded-full bg-gradient-to-br from-[#e5391a] to-[#f25c22] flex items-center justify-center text-white shadow-md shrink-0">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -3448,7 +3448,7 @@ video {
                       </svg>
                     </span>
                     <span id="header-address-text" class="font-bold text-zinc-100 text-xs sm:text-sm">Ст. Ахтанизовская, ул. Красная 76</span>
-                  </div>
+                  </button>
 
                   <div class="flex items-center gap-3 ios-dock-glass rounded-full py-1.5 pl-2 pr-4">
                     <span class="w-8 h-8 rounded-full bg-gradient-to-br from-[#e5391a] to-[#f25c22] flex items-center justify-center text-white shadow-md shrink-0">
@@ -3693,13 +3693,17 @@ video {
       </button>
 
       <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#e5391a] to-[#f25c22] mx-auto flex items-center justify-center text-white shadow-lg mb-4">
+                      <svg id="address-icon" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                      </svg>
         <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
         </svg>
       </div>
 
-      <h4 class="text-lg font-extrabold text-white mb-1">Заказ по телефону</h4>
-      <p class="text-xs text-zinc-300 mb-4">Нажмите на номер телефона, чтобы скопировать его в буфер обмена</p>
+      <h4 id="contact-heading" class="text-lg font-extrabold text-white mb-1">Заказ по телефону</h4>
+      <p id="contact-hint" class="text-xs text-zinc-300 mb-4">Нажмите на номер телефона, чтобы скопировать его в буфер обмена</p>
 
       <div id="call-user-block"><button onclick="copyPhoneNumber()"
               class="w-full py-4 px-4 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-[0.98] border border-white/20 transition flex flex-col items-center justify-center gap-1 cursor-pointer group">
@@ -3716,37 +3720,46 @@ video {
       <div id="call-admin-block" class="hidden space-y-3">
         <div class="rounded-2xl bg-white/[0.06] p-3 space-y-2.5" style="box-shadow: var(--rim)">
           <div class="text-[11px] font-extrabold uppercase tracking-wider text-orange-300 text-left">ст. Ахтанизовская</div>
-          <button onclick="copyPhoneNumber('akh')" class="w-full py-3 px-3 rounded-xl bg-white/10 hover:bg-white/15 active:scale-[0.98] transition flex flex-col items-center gap-0.5 cursor-pointer group">
+          <button data-contact="phone" onclick="copyPhoneNumber('akh')" class="w-full py-3 px-3 rounded-xl bg-white/10 hover:bg-white/15 active:scale-[0.98] transition flex flex-col items-center gap-0.5 cursor-pointer group">
             <span id="call-admin-phone-akh" class="font-['Unbounded'] font-extrabold text-lg text-white tracking-wider group-hover:text-orange-300 transition"></span>
             <span class="text-[10px] font-semibold text-zinc-400">Нажмите, чтобы скопировать</span>
           </button>
-          <div class="flex gap-2">
+          <div data-contact="phone" class="flex gap-2">
             <input id="admin-phone-input-akh" type="text" placeholder="+7 ..." class="flex-1 min-w-0 rounded-xl bg-black/40 border border-white/20 px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-400" />
             <button onclick="saveAdminPhoneNumber('akh')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs cursor-pointer transition shrink-0">Изменить</button>
           </div>
-          <div class="flex gap-2">
-            <input id="admin-address-input-akh" type="text" placeholder="Адрес" class="flex-1 min-w-0 rounded-xl bg-black/40 border border-white/20 px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-400" />
+          <button type="button" data-contact="address" onclick="copyAddress('akh')" class="w-full py-3 px-3 rounded-xl bg-white/10 hover:bg-white/15 active:scale-[0.98] transition flex flex-col items-center gap-0.5 cursor-pointer group">
+            <span id="address-preview-akh" class="font-extrabold text-sm text-white group-hover:text-orange-300 transition"></span>
+            <span class="text-[10px] font-semibold text-zinc-400">Нажмите, чтобы скопировать</span>
+          </button>
+          <div data-contact="address" class="flex gap-2">
+            <textarea rows="2" maxlength="200" aria-label="Адрес заведения" id="admin-address-input-akh" placeholder="Адрес" class="flex-1 min-w-0 rounded-xl bg-black/40 border border-white/20 px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-400"></textarea>
             <button onclick="saveAdminAddress('akh')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs cursor-pointer transition shrink-0">Изменить</button>
           </div>
         </div>
         <div class="rounded-2xl bg-white/[0.06] p-3 space-y-2.5" style="box-shadow: var(--rim)">
           <div class="text-[11px] font-extrabold uppercase tracking-wider text-orange-300 text-left">ст. Вышестеблиевская</div>
-          <button onclick="copyPhoneNumber('sta')" class="w-full py-3 px-3 rounded-xl bg-white/10 hover:bg-white/15 active:scale-[0.98] transition flex flex-col items-center gap-0.5 cursor-pointer group">
+          <button data-contact="phone" onclick="copyPhoneNumber('sta')" class="w-full py-3 px-3 rounded-xl bg-white/10 hover:bg-white/15 active:scale-[0.98] transition flex flex-col items-center gap-0.5 cursor-pointer group">
             <span id="call-admin-phone-sta" class="font-['Unbounded'] font-extrabold text-lg text-white tracking-wider group-hover:text-orange-300 transition"></span>
             <span class="text-[10px] font-semibold text-zinc-400">Нажмите, чтобы скопировать</span>
           </button>
-          <div class="flex gap-2">
+          <div data-contact="phone" class="flex gap-2">
             <input id="admin-phone-input-sta" type="text" placeholder="+7 ..." class="flex-1 min-w-0 rounded-xl bg-black/40 border border-white/20 px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-400" />
             <button onclick="saveAdminPhoneNumber('sta')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs cursor-pointer transition shrink-0">Изменить</button>
           </div>
-          <div class="flex gap-2">
-            <input id="admin-address-input-sta" type="text" placeholder="Адрес" class="flex-1 min-w-0 rounded-xl bg-black/40 border border-white/20 px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-400" />
+          <button type="button" data-contact="address" onclick="copyAddress('sta')" class="w-full py-3 px-3 rounded-xl bg-white/10 hover:bg-white/15 active:scale-[0.98] transition flex flex-col items-center gap-0.5 cursor-pointer group">
+            <span id="address-preview-sta" class="font-extrabold text-sm text-white group-hover:text-orange-300 transition"></span>
+            <span class="text-[10px] font-semibold text-zinc-400">Нажмите, чтобы скопировать</span>
+          </button>
+          <div data-contact="address" class="flex gap-2">
+            <textarea rows="2" maxlength="200" aria-label="Адрес заведения" id="admin-address-input-sta" placeholder="Адрес" class="flex-1 min-w-0 rounded-xl bg-black/40 border border-white/20 px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-400"></textarea>
             <button onclick="saveAdminAddress('sta')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs cursor-pointer transition shrink-0">Изменить</button>
           </div>
         </div>
+        <button type="button" id="contact-switch" class="w-full text-xs font-bold text-orange-300 py-2" onclick="openCallModal(!byId('call-modal').classList.contains('addresses'))"></button>
       </div>
 
-      <div id="copy-status-msg" class="h-6 mt-3 text-xs font-extrabold text-emerald-400 opacity-0 transition-opacity duration-300 flex items-center justify-center gap-1.5">
+      <div role="status" id="copy-status-msg" class="h-6 mt-3 text-xs font-extrabold text-emerald-400 opacity-0 transition-opacity duration-300 flex items-center justify-center gap-1.5">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
         </svg>
@@ -3812,7 +3825,13 @@ video {
           <span class="admin-row-ico"><span id="admin-cloud-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span></span>
           <span class="admin-row-body"><span class="admin-row-title" id="admin-cloud-text">Проверка облака...</span><span class="admin-row-sub">Состояние синхронизации с Firebase</span></span>
         </button>
-<button type="button" class="admin-row" onclick="openArchive()">
+<button type="button" onclick="adminPanelAction('openAddressModal')" class="admin-row">
+  <span class="admin-row-ico">                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                      </svg></span>
+  <span class="admin-row-body"><span class="admin-row-title">Адреса заведений</span><span class="admin-row-sub">Изменить адрес каждой точки</span></span>
+</button><button type="button" class="admin-row" onclick="openArchive()">
  <span class="admin-row-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 4h18v5H3zM5 9v11h14V9M9 13h6"/></svg></span>
  <span class="admin-row-body"><span class="admin-row-title">Архив и перенос</span><span class="admin-row-sub">Скачать ZIP, восстановить меню и фотографии</span></span></button>        <button type="button" onclick="adminPanelAction('openAdminCreateItemModal')" class="admin-row">
           <span class="admin-row-ico"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg></span>
@@ -4219,6 +4238,17 @@ video {
   </div>
 
 <style>
+#address-trigger {color:inherit;opacity:1;cursor:default;max-width:100%;text-align:left}
+#address-trigger:enabled {cursor:pointer}
+#address-trigger:enabled:hover {background:#44332b}
+#header-address-text,[id^="address-preview-"] {overflow-wrap:anywhere}
+#call-modal:not(.addresses) :is([data-contact="address"],#address-icon),
+#call-modal.addresses :is([data-contact="phone"],#address-icon + svg) {display:none}
+#call-modal .ios-modal-card {max-height:90dvh;overflow-y:auto}
+#call-modal textarea {resize:vertical;font-size:16px}
+#call-modal.addresses #copy-status-msg svg {display:none}
+#call-modal.addresses #copy-status-msg {height:auto;min-height:24px}
+</style><style>
 dialog.catalog-tool {
   margin: auto;
   box-sizing: border-box;
@@ -5307,7 +5337,10 @@ SOFTWARE.*/
         const inp = document.getElementById('admin-phone-input-' + v);
         if (inp && (force === true || document.activeElement !== inp)) inp.value = phones[v];
         const ainp = document.getElementById('admin-address-input-' + v);
-        if (ainp && (force === true || document.activeElement !== ainp)) ainp.value = addresses[v];
+        byId('address-preview-'+v).textContent=addresses[v];
+        if(ainp && (force===true || ainp.value===ainp.defaultValue)){
+          ainp.defaultValue=addresses[v];ainp.value=addresses[v];
+        }
       });
       const addr = currentAddress();
       const hAddr = document.getElementById('header-address-text');
@@ -7175,6 +7208,10 @@ async function restoreCatalog() {
 }
 function syncStatus(ok, title, detail) {
   updateAdminCloudBadge(ok, title, detail);
+  if (isAdmin && document.querySelector('#call-modal.open.addresses')) {
+    const failed = !ok && title !== 'Сохранение…';
+    addressStatus(failed ? title + ' · ' + detail : title, failed);
+  }
   const info = byId('backup-status');
   if (info) info.textContent = title + ' · ' + detail;
 }
@@ -9077,7 +9114,18 @@ async function cropUpload(file, kind) {
       }
     };
 
-    window.openCallModal = function () {
+    window.openAddressModal = function(){
+      if(isAdmin)openCallModal(true);
+    };
+    window.openCallModal = function (editAddress=false) {
+      if(editAddress===true&&!isAdmin)return;
+      const editing=editAddress===true;
+      byId('call-modal').classList.toggle('addresses',editing);
+      byId('contact-heading').textContent=editing?'Адреса заведений':'Заказ по телефону';
+      byId('contact-hint').textContent=editing?'Укажите полный адрес и нажмите «Изменить» под нужным заведением.':'Нажмите на номер телефона, чтобы скопировать его в буфер обмена';
+      byId('contact-switch').textContent=editing?'Перейти к телефонам':'Перейти к адресам';
+      byId('copy-status-msg').style.color='';
+
       const modal = document.getElementById('call-modal');
       document.getElementById('copy-status-msg').style.opacity = '0';
       document.getElementById('call-user-block').classList.toggle('hidden', !!isAdmin);
@@ -9129,17 +9177,31 @@ async function cropUpload(file, kind) {
       msg.style.opacity = '1';
     };
 
-    window.saveAdminAddress = function (village) {
-      if (!isAdmin || !ALL_V.includes(village)) return;
-      const val = document.getElementById('admin-address-input-' + village).value.trim();
-      if (!val) return;
-      addresses[village] = val;
+    function addressStatus(message, failed=false){
+      const msg=byId('copy-status-msg');
+      byId('copy-status-text').textContent=message;
+      msg.style.color=failed?'#ffae79':'';
+      msg.style.opacity='1';
+    }
+    window.copyAddress=async function(v){
+      if(!isAdmin || !ALL_V.includes(v))return;
+      try{
+        await navigator.clipboard.writeText(addresses[v]);
+        addressStatus('Адрес скопирован');
+      }catch{
+        byId('admin-address-input-'+v).select();
+        addressStatus('Скопируйте выделенный текст',true);
+      }
+    };
+    window.saveAdminAddress=function(v){
+      if(!isAdmin || !ALL_V.includes(v))return;
+      const input=byId('admin-address-input-'+v);
+      const value=input.value.trim().replace(/\s+/g,' ');
+      if(!value){input.focus();addressStatus('Введите адрес заведения',true);return}
+      addresses[v]=value;
+      input.defaultValue=input.value=value;
       updatePhoneDisplayEverywhere();
       saveCustomStateEverywhere();
-      const msg = document.getElementById('copy-status-msg');
-      document.getElementById('copy-status-text').textContent =
-        'Адрес для ' + VILLAGE_NAMES[village] + ' обновлён!';
-      msg.style.opacity = '1';
     };
 
     window.openAdminLoginModal = function () {
@@ -9213,6 +9275,10 @@ async function cropUpload(file, kind) {
     // ПАНЕЛЬ УПРАВЛЕНИЯ АДМИНИСТРАТОРА
     // =========================================================================
     function syncAdminOpenBtn() {
+      const addressButton=byId('address-trigger');
+      addressButton.disabled=!isAdmin;
+      addressButton.title=isAdmin?'Изменить адреса заведений':'';
+
       const btn = document.getElementById('admin-open-btn');
       if (btn) btn.classList.toggle('show', !!isAdmin);
       if (!isAdmin && adminViewAs) {
@@ -9322,6 +9388,7 @@ async function cropUpload(file, kind) {
 
     window.logoutAdmin = function () {
       isAdmin = false;
+      if(byId('call-modal').classList.contains('open'))closeCallModal();
       clearAdminSession();
       syncAdminOpenBtn();
       closeAdminLoginModal();
