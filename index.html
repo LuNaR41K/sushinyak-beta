@@ -3667,9 +3667,9 @@ video {
 
       <div class="absolute bottom-0 left-0 right-0 z-40 pt-4 pb-5 px-5 sm:px-8 pointer-events-none">
         <div id="sheet-variant-box" class="hidden rounded-2xl ios-dock-glass p-3 sm:p-4 space-y-2.5">
-          <div class="text-xs font-bold uppercase tracking-wider text-zinc-400">Выберите остроту</div>
+          <div class="text-xs font-bold uppercase tracking-wider text-zinc-400">Выберите вариант</div>
           <div class="variant-seg" role="group" aria-label="Острое или не острое">
-            <button type="button" data-variant="n" onclick="setSheetVariant('n')" class="variant-seg-btn on">Обычные</button>
+            <button type="button" data-variant="n" onclick="setSheetVariant('n')" class="variant-seg-btn on">Неострые</button>
             <button type="button" data-variant="s" onclick="setSheetVariant('s')" class="variant-seg-btn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C9.5 6 7 8.5 7 13a5 5 0 0010 0c0-2.5-1.2-4.7-2.6-6.5-.3 1.4-1.2 2.3-2.4 2.5.4-2.3 0-4.7 0-7z"/></svg>Острые</button>
           </div>
         </div>
@@ -3922,6 +3922,14 @@ video {
             <label class="village-check"><input id="cat-v-akh" type="checkbox" checked /><span>Ахтанизовская</span></label>
             <label class="village-check"><input id="cat-v-sta" type="checkbox" checked /><span>Вышестеблиевская</span></label>
           </div>
+        </div>
+      </div>
+      <div id="category-order" hidden>
+        <label for="category-slot" class="text-xs font-bold text-zinc-300 block mb-1.5">Место в меню</label>
+        <div class="category-controls">
+          <button type="button" aria-label="Поднять категорию" id="category-up" onclick="shiftCategory(-1)">↑</button>
+          <select id="category-slot" onchange="shiftCategory(0)"></select>
+          <button type="button" aria-label="Опустить категорию" id="category-down" onclick="shiftCategory(1)">↓</button>
         </div>
       </div>
       <div id="cat-pos-wrap">
@@ -4238,6 +4246,17 @@ video {
   </div>
 
 <style>
+@media(max-width:480px){
+ #cat-villages-wrap .grid{grid-template-columns:1fr}
+ #category-slot{font-size:12px;text-overflow:ellipsis}
+}
+</style><style>
+.category-controls{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px}
+.category-controls>*{min-height:44px;border-radius:12px;border:1px solid #ffffff24;background:#19191d;color:white;font-size:13px;padding:0 8px;cursor:pointer}
+.category-controls button{font-size:22px;background:#ff662526;color:#ffa471;border-color:#ff824348}
+.category-controls button:disabled{opacity:.35;cursor:default}
+#admin-cat-modal .ios-modal-card{max-height:90dvh;overflow-y:auto}
+</style><style>
 #address-trigger {color:inherit;opacity:1;cursor:default;max-width:100%;text-align:left}
 #address-trigger:enabled {cursor:pointer}
 #address-trigger:enabled:hover {background:#44332b}
@@ -5621,7 +5640,7 @@ SOFTWARE.*/
           const items = groups.get(cat.id);
           if (items.length === 0 && isFiltering()) return '';
           const renameBtn = isAdmin
-            ? `<button type="button" onclick="event.stopPropagation(); openCategoryRename('${cat.id}')" title="Переименовать категорию" class="cat-rename-btn">
+            ? `<button type="button" onclick="event.stopPropagation(); openCategoryRename('${cat.id}')" title="Изменить название и порядок категории" class="cat-rename-btn">
                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
                  </button>
                  <button type="button" onclick="event.stopPropagation(); openCategoryDelete('${cat.id}')" title="Удалить категорию" class="cat-rename-btn cat-del-btn">
@@ -6797,7 +6816,7 @@ SOFTWARE.*/
       box.querySelectorAll('[data-variant]').forEach(b=>{
         if(pair){
           const spicy=b.dataset.variant==='s';
-          b.textContent=(spicy?'🔥 Острые':'Обычные')+' · '+(spicy?pair.spicy.price:pair.base.price)+' ₽';
+          b.textContent=(spicy?'🔥 Острые':'Неострые')+' · '+(spicy?pair.spicy.price:pair.base.price)+' ₽';
         }
         const on=b.dataset.variant===sheetVariant;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
       });
@@ -6843,11 +6862,11 @@ SOFTWARE.*/
       addBtn.classList.toggle('needs-choice',needsChoice);
       if(needsChoice){
         addBtn.removeAttribute('data-add-btn');addBtn.classList.remove('is-in');
-        addBtn.textContent='Выберите остроту ↑';
+        addBtn.textContent='Выберите вариант ↑';
         addBtn.onclick=()=>byId('sheet-variant-box').querySelector('button').focus();
         return;
       }
-      addBtn.setAttribute('data-label-out',pair?(sheetVariant==='s'?'Острые':'Обычные')+' · В корзину за '+item.price+' ₽':'Добавить в корзину за '+item.price+'₽');
+      addBtn.setAttribute('data-label-out',pair?(sheetVariant==='s'?'Острые':'Неострые')+' · В корзину за '+item.price+' ₽':'Добавить в корзину за '+item.price+'₽');
       addBtn.onclick = (e) => handleAddCtl(item.id, e);
       addBtn.classList.remove('is-in');
       addBtn.innerHTML = `
@@ -9443,6 +9462,7 @@ async function cropUpload(file, kind) {
     };
 
     function showCatModalParts(name, pos, del) {
+      byId('category-order').hidden=catModalMode!=='rename';
       document.getElementById('cat-name-wrap').classList.toggle('hidden', !name);
       document.getElementById('cat-pos-wrap').classList.toggle('hidden', !pos);
       document.getElementById('cat-villages-wrap').classList.toggle('hidden', !name);
@@ -9502,6 +9522,13 @@ async function cropUpload(file, kind) {
       }, 60);
     };
 
+    function shiftCategory(delta){
+      const slot=byId('category-slot');
+      const last=slot.options.length-1;
+      slot.selectedIndex=Math.min(last,Math.max(0,slot.selectedIndex+delta));
+      byId('category-up').disabled=slot.selectedIndex===0;
+      byId('category-down').disabled=slot.selectedIndex===last;
+    }
     window.openCategoryRename = function (catId) {
       if (!isAdmin) return;
       const cat = CATEGORIES.find((c) => c.id === catId);
@@ -9511,12 +9538,14 @@ async function cropUpload(file, kind) {
       document.getElementById('cat-name-input').value = cat.title;
       setVillageChecks('cat', getV(cat));
       showCatModalParts(true, false, false);
-      openCategoryModalBase('Переименовать категорию', 'Сохранить название');
-      setTimeout(() => {
-        const el = document.getElementById('cat-name-input');
-        el.focus();
-        el.select();
-      }, 120);
+      const slot=byId('category-slot');
+      const rest=CATEGORIES.filter(c=>c.id!==catId);
+      slot.replaceChildren(...rest.map((c,i)=>new Option((i+1)+' · Перед «'+c.title+'»',c.id)),
+        new Option(CATEGORIES.length+' · В конец',''));
+      slot.selectedIndex=CATEGORIES.indexOf(cat);
+      shiftCategory(0);
+      openCategoryModalBase('Изменить категорию', 'Сохранить изменения');
+
     };
 
     window.closeCategoryModal = function () {
@@ -9578,11 +9607,20 @@ async function cropUpload(file, kind) {
       }
       let newId = null;
       if (catModalMode === 'rename') {
-        const cat = CATEGORIES.find((c) => c.id === catRenameId);
-        if (cat) {
-          cat.title = title;
-          cat.villages = catV;
+        const index=CATEGORIES.findIndex(c=>c.id===catRenameId);
+        const before=byId('category-slot').value;
+        if(index<0 || (before && !CATEGORIES.some(c=>c.id===before))){
+          err.textContent='Список категорий изменился. Откройте редактор заново.';
+          err.classList.remove('hidden');
+          return;
         }
+        const [cat]=CATEGORIES.splice(index,1);
+        cat.title=title;
+        cat.villages=catV;
+        const dest=before?CATEGORIES.findIndex(c=>c.id===before):CATEGORIES.length;
+        CATEGORIES.splice(dest,0,cat);
+        if(dest!==index)newId=cat.id;
+
       } else {
         newId = 'cat-' + Date.now().toString(36);
         CATEGORIES.splice(Math.max(0, Math.min(catInsertIndex, CATEGORIES.length)), 0, {
