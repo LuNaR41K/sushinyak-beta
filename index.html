@@ -3393,7 +3393,7 @@ video {
         <div id="village-hint-text" class="text-[11px] text-zinc-300 leading-snug mt-0.5"></div>
       </div>
       <button id="village-hint-switch" type="button" onclick="switchToHintVillage()" class="shrink-0 px-3 py-2 rounded-full bg-gradient-to-r from-[#e5391a] to-[#f25c22] text-white text-[11px] font-extrabold cursor-pointer active:scale-95 transition">Выбрать</button>
-      <button type="button" onclick="hideVillageHint(true)" aria-label="Закрыть" class="shrink-0 w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-zinc-300 cursor-pointer">
+      <button type="button" onclick="hideVillageHint()" aria-label="Закрыть" class="shrink-0 w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-zinc-300 cursor-pointer">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
     </div>
@@ -3450,7 +3450,7 @@ video {
       </div>
 
       <!-- Кнопка режима администратора (появляется только после входа) -->
-      <button id="admin-open-btn" type="button" onclick="openAdminPanel()" title="Управление"
+      <button id="admin-open-btn" aria-label="Управление" type="button" onclick="openAdminPanel()" title="Управление"
               class="admin-open-btn pointer-events-auto absolute z-20">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         <span id="admin-open-dot" class="admin-open-dot bg-amber-400 animate-pulse"></span>
@@ -3531,7 +3531,7 @@ video {
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
                       </svg>
                     </span>
-                    <span id="header-address-text" class="font-bold text-zinc-100 text-xs sm:text-sm">Ст. Ахтанизовская, ул. Красная 76</span>
+                    <span id="header-address-text" class="font-bold text-zinc-100 text-xs sm:text-sm">Ахтанизовская, ул. Красная 76</span>
                   </button>
 
                   <div class="flex items-center gap-3 ios-dock-glass rounded-full py-1.5 pl-2 pr-4">
@@ -3574,7 +3574,7 @@ video {
             </div>
 
             <p id="menu-footer-disclaimer" class="text-center text-xs text-zinc-500 pt-4 pb-6">
-              * внешний вид блюда может отличаться от изображения • СУШНЯК • <span id="footer-address-text">ст. Ахтанизовская, ул. Красная 76</span>
+              * внешний вид блюда может отличаться от изображения • СУШНЯК • <span id="footer-address-text">Ахтанизовская, ул. Красная 76</span>
             </p>
           </div>
         </div>
@@ -3587,7 +3587,7 @@ video {
             <div class="flex items-center justify-between mb-6">
               <div>
                 <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white">Корзина</h2>
-                <p class="text-xs sm:text-sm text-zinc-400 mt-1">Смахните блюдо влево, чтобы удалить его</p>
+                <p id="swipe-help" class="text-xs sm:text-sm text-zinc-400 mt-1">Смахните блюдо влево, чтобы удалить его</p>
               </div>
               <button id="clear-cart-btn" onclick="clearEntireCart()" class="hidden text-xs font-bold text-red-300 hover:text-white ios-dock-glass border border-red-500/30 px-3.5 py-2 rounded-full transition cursor-pointer">
                 Очистить всё
@@ -3610,7 +3610,7 @@ video {
 
             <div id="cart-summary-card" class="mt-1 ios-dock-glass rounded-3xl p-5 sm:p-6">
               <div class="flex items-center justify-between text-zinc-300 text-sm mb-2">
-                <span>Позиций</span>
+                <span>Всего блюд</span>
                 <span id="cart-total-count" class="font-bold text-white">0 шт.</span>
               </div>
               <div class="flex items-center justify-between text-zinc-300 text-sm mb-4 pb-4 border-b border-white/10">
@@ -3803,7 +3803,7 @@ video {
       </button></div>
       <div id="call-admin-block" class="hidden space-y-3">
         <div class="rounded-2xl bg-white/[0.06] p-3 space-y-2.5" style="box-shadow: var(--rim)">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider text-orange-300 text-left">ст. Ахтанизовская</div>
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-orange-300 text-left">Ахтанизовская</div>
           <button data-contact="phone" onclick="copyPhoneNumber('akh')" class="w-full py-3 px-3 rounded-xl bg-white/10 hover:bg-white/15 active:scale-[0.98] transition flex flex-col items-center gap-0.5 cursor-pointer group">
             <span id="call-admin-phone-akh" class="font-['Unbounded'] font-extrabold text-lg text-white tracking-wider group-hover:text-orange-300 transition"></span>
             <span class="text-[10px] font-semibold text-zinc-400">Нажмите, чтобы скопировать</span>
@@ -3822,7 +3822,7 @@ video {
           </div>
         </div>
         <div class="rounded-2xl bg-white/[0.06] p-3 space-y-2.5" style="box-shadow: var(--rim)">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider text-orange-300 text-left">ст. Вышестеблиевская</div>
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-orange-300 text-left">Вышестеблиевская</div>
           <button data-contact="phone" onclick="copyPhoneNumber('sta')" class="w-full py-3 px-3 rounded-xl bg-white/10 hover:bg-white/15 active:scale-[0.98] transition flex flex-col items-center gap-0.5 cursor-pointer group">
             <span id="call-admin-phone-sta" class="font-['Unbounded'] font-extrabold text-lg text-white tracking-wider group-hover:text-orange-300 transition"></span>
             <span class="text-[10px] font-semibold text-zinc-400">Нажмите, чтобы скопировать</span>
@@ -3921,7 +3921,7 @@ video {
  <div id="food-list"></div>
  </section>
  <section hidden>
- <button class="cover-link" onclick="openCover()"><span class="cover-tile"><img alt=""></span><span>Обложка заведения<small id="template-text"></small></span></button>
+ <button class="cover-link" onclick="openCover()"><span class="cover-tile"><img alt=""></span><span>Фон и шаблон карточки<small id="template-text"></small></span></button>
  <button type="button" onclick="adminPanelAction('openAdminLogoModal')" class="admin-row">
           <span class="admin-row-ico"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg></span>
           <span class="admin-row-body"><span class="admin-row-title">Изменить логотип</span><span class="admin-row-sub">Загрузить своё изображение</span></span>
@@ -6459,7 +6459,6 @@ SOFTWARE.*/
     const VILLAGE_KEY = 'sushnyak_village_v1';
     // Центры станиц по данным Википедии (для определения, какое село ближе к пользователю).
     const VILLAGE_COORDS = { akh: { lat: 45.3211, lng: 37.1047 }, sta: { lat: 45.1956, lng: 36.9975 } };
-    const GEO_MAX_KM = 40; // дальше этого от обоих сёл подсказку не показываем (турист, другой город)
     const phones = { akh: '+7 900 296-66-53', sta: '+7 900 296-66-53' };
     const addresses = { akh: 'ст. Ахтанизовская, ул. Красная 76', sta: 'ст. Вышестеблиевская' };
     let adminViewAs = null; // админ может посмотреть сайт глазами жителя одного из пунктов (только на экране, не сохраняется)
@@ -6472,7 +6471,7 @@ SOFTWARE.*/
       return phones[shownVillage() || 'akh'] || phones.akh;
     }
     function currentAddress() {
-      return addresses[shownVillage() || 'akh'] || addresses.akh;
+      return displayAddress(addresses[shownVillage() || 'akh'] || addresses.akh);
     }
     function isFiltering() {
       return !isAdmin || !!adminViewAs;
@@ -7161,7 +7160,7 @@ SOFTWARE.*/
 
     function createDishCardHTML(item, inCartObj) {
       const weightBadge = item.weight
-        ? `<span class="portion">${escapeHtmlText(item.weight)}</span>`
+        ? `<span class="portion">${escapeHtmlText(formatPortion(item.weight))}</span>`
         : '';
       const spicyIcon = item.spicy ? SPICY_FLAME_SVG : '';
       const pair = choicePair(item);
@@ -7888,9 +7887,9 @@ SOFTWARE.*/
                       Убрать
                     </button>
                     <div class="flex items-center gap-1.5 bg-black/40 border border-white/10 rounded-full p-1">
-                      <button type="button" onclick="changeCartQty('${item.id}', -1)" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center cursor-pointer">−</button>
+                      <button type="button" aria-label="Уменьшить количество" onclick="changeCartQty('${item.id}', -1)" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center cursor-pointer">−</button>
                       <span data-qty class="text-xs font-extrabold text-white px-1.5">${entry.qty}</span>
-                      <button type="button" onclick="changeCartQty('${item.id}', 1)" class="w-6 h-6 rounded-full bg-gradient-to-r from-[#e5391a] to-[#f25c22] text-white font-bold text-xs flex items-center justify-center cursor-pointer">+</button>
+                      <button type="button" aria-label="Увеличить количество" onclick="changeCartQty('${item.id}', 1)" class="w-6 h-6 rounded-full bg-gradient-to-r from-[#e5391a] to-[#f25c22] text-white font-bold text-xs flex items-center justify-center cursor-pointer">+</button>
                     </div>
                   </div>
 
@@ -8137,6 +8136,7 @@ SOFTWARE.*/
         }
       }
 
+      byId('swipe-help').hidden = !totalQty;
       showSmooth(clearBtn, totalQty > 0, '');
       reconcileCartList(itemsById);
     }
@@ -8485,7 +8485,7 @@ SOFTWARE.*/
 
       const badgesTop = document.getElementById('sheet-badges-top');
       const badges = [];
-      if (item.weight) badges.push(`<span class="brochure-weight-pill text-xs px-3 py-1">${escapeHtmlText(item.weight)}</span>`);
+      if (item.weight) badges.push(`<span class="brochure-weight-pill text-xs px-3 py-1">${escapeHtmlText(formatPortion(item.weight))}</span>`);
       if (item.spicy)
         badges.push(
           `<span class="brochure-weight-pill text-xs px-3 py-1 text-orange-300 border-orange-400/50">Острое</span>`
@@ -11720,9 +11720,9 @@ async function cropUpload(file, kind) {
       safeSetItem(VILLAGE_KEY, v);
       document.getElementById('village-modal').classList.remove('open');
       syncModalBlurBodyState();
-      hideVillageHint(false);
+      hideVillageHint();
       applyVillage();
-      setTimeout(runGeoCheck, 400); // после выбора просим геолокацию
+      runGeoCheck(); // после выбора просим геолокацию
     };
 
     function haversineKm(a, b) {
@@ -11734,55 +11734,46 @@ async function cropUpload(file, kind) {
       return 2 * R * Math.asin(Math.sqrt(h));
     }
 
-    let villageHintFor = null;
-    const hintDismissed = {};
-
+    let villageHintFor = null, geoCheckId = 0;
     function runGeoCheck() {
-      if (!userVillage || !navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          if (!userVillage) return;
-          const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          const d = { akh: haversineKm(p, VILLAGE_COORDS.akh), sta: haversineKm(p, VILLAGE_COORDS.sta) };
-          const near = d.akh <= d.sta ? 'akh' : 'sta';
-          if (Math.min(d.akh, d.sta) > GEO_MAX_KM) {
-            hideVillageHint(false);
-            return;
-          }
-          if (near !== userVillage && d[userVillage] - d[near] > 1 && !hintDismissed[userVillage + '>' + near]) {
-            showVillageHint(near);
-          } else {
-            hideVillageHint(false);
-          }
-        },
-        () => {},
-        { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 }
-      );
+      const id = ++geoCheckId, selected = userVillage;
+      if (!selected || !navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(({coords}) => {
+        if(id !== geoCheckId || selected !== userVillage) return;
+        const here = {lat: coords.latitude, lng: coords.longitude};
+        const other = selected === 'akh' ? 'sta' : 'akh';
+        if(haversineKm(here, VILLAGE_COORDS[other]) < haversineKm(here, VILLAGE_COORDS[selected])) {
+          showVillageHint(other);
+        }
+      }, () => {}, { enableHighAccuracy:false, timeout:10000, maximumAge:60000 });
     }
 
+    function sizeVillageHint(){
+      const el = byId('village-hint');
+      if(el.classList.contains('show')) document.documentElement.style.setProperty('--hint-h', el.offsetHeight + 'px');
+    }
+    if(window.ResizeObserver) new ResizeObserver(sizeVillageHint).observe(byId('village-hint'));
     function showVillageHint(near) {
-      const el = document.getElementById('village-hint');
-      if (!el) return;
       villageHintFor = near;
-      document.getElementById('village-hint-title').textContent = 'Ближайшее заведение — ' + VILLAGE_NAMES[near];
-      document.getElementById('village-hint-text').textContent =
-        'Выберите этот населённый пункт, чтобы увидеть его меню и телефон.';
-      document.getElementById('village-hint-switch').textContent = 'Выбрать';
-      el.classList.add('show');
-      document.documentElement.style.setProperty('--hint-h', Math.max(0, el.offsetHeight - 4) + 'px');
+      byId('village-hint-title').textContent = 'Ближайший населённый пункт — ' + VILLAGE_NAMES[near];
+      byId('village-hint-text').textContent = 'Показать его меню и телефон?';
+      byId('village-hint-switch').textContent = 'Перейти';
+      byId('village-hint').classList.add('show');
+      sizeVillageHint();
       document.body.classList.add('hint-on');
     }
 
-    window.hideVillageHint = function (manual) {
-      const el = document.getElementById('village-hint');
-      if (manual && villageHintFor && userVillage) hintDismissed[userVillage + '>' + villageHintFor] = true;
-      if (el) el.classList.remove('show');
+    window.hideVillageHint = function () {
+      ++geoCheckId;
+      villageHintFor = null;
+      byId('village-hint').classList.remove('show');
       document.body.classList.remove('hint-on');
     };
 
     window.switchToHintVillage = function () {
       if (villageHintFor) chooseVillage(villageHintFor);
     };
+
 
     function initVillage() {
       if (userVillage) {
@@ -12143,10 +12134,26 @@ function refreshCoverTitle() {
   byId('template-text').textContent = (side ? 'Фото справа' : 'Логотип по центру') + ' · Изменить';
   document.querySelector('.cover-tile img').src = customLogoDataUrl || BUILTIN_LOGO_PNG;
 }
+function setBackdrop(node, src) {
+  let layer = node.querySelector('.cover-underlay');
+  node.classList.toggle('has-backdrop', !!src);
+  if (!src) {
+    layer?.remove();
+    return;
+  }
+  if (!layer) {
+    layer = new Image();
+    layer.className = 'cover-underlay';
+    layer.alt = '';
+    node.prepend(layer);
+  }
+  if (layer.getAttribute('src') !== src) layer.src = src;
+}
 function paintCover(c, photo) {
   autoCover = photo;
-  const src = c.mode === 'split' ? c.split || photo : c.center;
+  const src = c.mode === 'split' ? c.split || photo : '';
   for (const node of document.querySelectorAll('.house,.village-cover')) {
+    setBackdrop(node, c.center);
     node.dataset.layout = c.mode;
     const img = node.querySelector('.house-photo');
     img.hidden = !src;
@@ -12165,10 +12172,13 @@ function coverMode(mode) {
   if (!isAdmin || !coverDraft) return;
   coverDraft.mode = mode;
   const side = mode === 'split',
-    src = side ? coverDraft.split || autoCover : coverDraft.center;
+    src = side ? coverDraft.split || autoCover : '';
   const sample = byId('cover-tool').querySelector('.cover-sample');
+  setBackdrop(sample, coverDraft.center);
+  byId('cover-background').hidden = !side;
+  byId('background-reset').hidden = !coverDraft.center;
   sample.dataset.layout = mode;
-  sample.querySelector('span').textContent=WORK_HOURS[shownVillage()||'akh'];
+  sample.querySelector('span').textContent = WORK_HOURS[shownVillage() || 'akh'];
   sample.querySelector('.mark').src = customLogoDataUrl || BUILTIN_LOGO_PNG;
   const image = sample.querySelector('.house-photo');
   image.hidden = !src;
@@ -12178,27 +12188,27 @@ function coverMode(mode) {
     .querySelectorAll('.duo button')
     .forEach((b, i) => b.setAttribute('aria-pressed', i === Number(side)));
   byId('cover-note').textContent = side
-    ? 'Слева останется логотип, справа — ваше фото или блюдо из меню.'
-    : 'Фон заполнит всю обложку. Оставьте центр свободным для логотипа.';
+    ? 'Фон и фото справа меняются отдельно. Логотип останется на месте.'
+    : 'Фон общий для двух шаблонов. Логотип можно заменить отдельно в разделе «Оформление».';
   byId('cover-pick').textContent = side ? 'Выбрать фото справа' : 'Загрузить фон';
   byId('cover-reset').textContent = side ? 'Вернуть фото из меню' : 'Вернуть узор с волнами';
   byId('cover-reset').disabled = !coverDraft[mode];
   byId('cover-feedback').textContent = '';
 }
-async function pickCover(input) {
+async function pickCover(input, target) {
   const f = input.files[0];
   input.value = '';
   if (!isAdmin || !coverDraft || !f) return;
   const draft = coverDraft,
-    mode = draft.mode;
+    mode = target || draft.mode;
   const value = await cropUpload(f, mode);
   if (!isAdmin || !value || draft !== coverDraft || !byId('cover-tool').open) return;
   draft[mode] = value;
-  coverMode(mode);
+  coverMode(draft.mode);
 }
-function resetCover() {
+function resetCover(target) {
   if (isAdmin && coverDraft) {
-    coverDraft[coverDraft.mode] = '';
+    coverDraft[target || coverDraft.mode] = '';
     coverMode(coverDraft.mode);
   }
 }
@@ -12212,22 +12222,69 @@ function saveCover() {
   showInfoToast('Обложка обновлена. Статус публикации — в панели управления.');
 }
 
+function formatPortion(v) {
+  return String(v || '')
+    .trim()
+    .replace(/(\d)\s*(кг|г|гр|шт|мл|см|л)\.?$/i, '$1\u00a0$2');
+}
+function displayAddress(value) {
+  return String(value || '').replace(/^\s*(?:ст\.\s*|станица\s+|село\s+|пос[её]лок\s+)/i, '');
+}
+
+// Общая высота двух панелей даёт им один непрерывный градиент, включая зазор.
+if (window.ResizeObserver) {
+  const view = byId('view-cart');
+  const summary = byId('cart-summary-card');
+  const panels = new ResizeObserver(() => {
+    const empty = view.querySelector('.cart-empty-card');
+    if (!empty) return;
+    const height = summary.getBoundingClientRect().bottom - empty.getBoundingClientRect().top;
+    if (height > 0) view.style.setProperty('--cart-art-height', height + 'px');
+  });
+  panels.observe(byId('cart-items-container'));
+  panels.observe(summary);
+}
+
 // Печатное меню. Все размеры в миллиметрах, кегль в пунктах.
 let darkPaper = false,
   printing = false;
+// Разделы собираются по постоянным идентификаторам, даже после переименования.
+const sharedSections = ['onigiri', 'rollfers', 'salads', 'soups'];
 function printPages(s, scope) {
   const pages = [];
-  for (const category of s.categories) {
-    if (scope && !category.villages.includes(scope)) continue;
-    const items = s.menu.filter((i) => i.category === category.id && (!scope || i.villages.includes(scope)));
-    if (!items.length) continue;
-    const count = Math.ceil(items.length / 16),
-      size = Math.ceil(items.length / count);
+  const groups = s.categories
+    .filter((c) => !scope || c.villages.includes(scope))
+    .map((c) => {
+      const items = s.menu.filter((it) => it.category === c.id && (!scope || it.villages.includes(scope)));
+      return { id: c.id, title: menuHeading(c.title), villages: c.villages, items };
+    })
+    .filter((g) => g.items.length);
+  const combined = sharedSections.map((id) => groups.find((g) => g.id === id)).filter(Boolean);
+  const firstShared = groups.find((g) => combined.includes(g));
+  for (const group of groups) {
+    if (combined.length > 1 && combined.includes(group)) {
+      if (group === firstShared) {
+        const count = Math.ceil(Math.max(...combined.map((g) => g.items.length)) / 3);
+        for (let i = 0; i < count; i++) {
+          const sections = combined
+            .map((g) => ({ ...g, items: g.items.slice(3 * i, 3 * i + 3) }))
+            .filter((g) => g.items.length);
+          pages.push({
+            title: sections.map((g) => g.title).join(' · '),
+            part: count > 1 ? '  ·  ' + (i + 1) + '/' + count : '',
+            combined: sections,
+            items: sections.flatMap((g) => g.items),
+          });
+        }
+      }
+      continue;
+    }
+    const count = Math.ceil(group.items.length / 16),
+      perPage = Math.ceil(group.items.length / count);
     for (let i = 0; i < count; i++)
       pages.push({
-        title: menuHeading(category.title),
-        items: items.slice(i * size, (i + 1) * size),
-        villages: category.villages,
+        ...group,
+        items: group.items.slice(i * perPage, (i + 1) * perPage),
         part: count > 1 ? '  ·  ' + (i + 1) + '/' + count : '',
       });
   }
@@ -12239,7 +12296,9 @@ function countPrint() {
   const pages = printPages(snapshot(), scope);
   const preview = byId('print-contact-preview');
   preview.hidden = !byId('print-contacts').checked;
-  preview.textContent = (scope ? [scope] : ALL_V).map((v) => addresses[v] + ' · ' + phones[v]).join('\n');
+  preview.textContent = (scope ? [scope] : ALL_V)
+    .map((v) => displayAddress(addresses[v]) + ' · ' + phones[v])
+    .join('\n');
   byId('print-count').textContent =
     'Листов A4 — ' + pages.length + '   ·   Позиций — ' + pages.reduce((n, p) => n + p.items.length, 0);
   byId('download-pdf').disabled = !pages.length || printing;
@@ -12386,6 +12445,44 @@ async function buildPrint(s, scope, night, tick, contacts) {
     pdf.roundedRect(x, y, w, large ? 10 : 8, 2, 2, 'F');
     text(value, x + w / 2, y + (large ? 6.8 : 5.5), size, night ? '#251D1B' : '#FFFFFF', 'center');
   }
+  function typeset(it, group, w, h, heading, body) {
+    const where = group.villages.filter((v) => it.villages.includes(v));
+    const weight =
+      it.weight && !it.name.toLowerCase().endsWith(it.weight.toLowerCase()) ? formatPortion(it.weight) : '';
+    const note = [weight, !scope && where.length === 1 ? VILLAGE_NAMES[where[0]] : '']
+      .filter(Boolean)
+      .join(' · ');
+    const description = (it.ingredients || '').replace(/\s+/g, ' ').trim();
+    // Измеряем все строки в том же шрифте, которым они будут напечатаны.
+    for (let size = body; size >= 6.5; size -= 0.25) {
+      const name = fit(it.name, w, Math.min(heading, size * 1.35), 3);
+      const tag = note ? fit(note, w, Math.min(size + 0.25, 10), 2) : null;
+      pdf.setFontSize(size);
+      const parts = description ? pdf.splitTextToSize(description, w) : [];
+      const titleH = name.size * 0.41 * name.parts.length,
+        tagH = tag ? tag.size * 0.41 * tag.parts.length + 0.6 : 0;
+      const height = titleH + tagH + 1.3 + size * 0.41 * parts.length;
+      if (height <= h) return { name, tag, parts, size, height, titleH, tagH };
+    }
+    throw Error('Состав слишком длинный для листа A4: ' + it.name);
+  }
+  function labelBlock(l, x, y) {
+    text(l.name.parts, x, y + l.name.size * 0.33, l.name.size);
+    y += l.titleH;
+    if (l.tag) text(l.tag.parts, x, y + 0.5 + l.tag.size * 0.33, l.tag.size, accent);
+    if (l.parts.length) text(l.parts, x, y + l.tagH + 1.3 + l.size * 0.33, l.size, muted);
+  }
+  async function horizontal(it, group, x, y, w, h) {
+    const wide = w > 100;
+    const iw = Math.min(wide ? 85 : 35, h * (wide ? 1.27 : 1.13)),
+      ih = Math.min(iw, h - 1);
+    const top = y + (h - ih) / 2;
+    const layout = typeset(it, group, w - iw - 4, h - 0.6, wide ? 15 : 11, wide ? 10 : h < 30 ? 8 : 8.75);
+    await foodImage(it, x, top, iw, ih);
+    cost(it, x + 1.6, top + ih - (wide ? 9 : 7), wide);
+    labelBlock(layout, x + iw + 4, y + (h - layout.height) / 2);
+  }
+
   const locations = scope ? [scope] : ALL_V;
   let done = 0;
   const total = pages.reduce((a, p) => a + p.items.length, 0);
@@ -12405,67 +12502,69 @@ async function buildPrint(s, scope, night, tick, contacts) {
     const label = fit(p.title + p.part, 132, 22);
     text('МЕНЮ   /   ' + String(idx + 1).padStart(2, '0'), 60, 21, 9, '#FFC277');
     text(label.parts, 60, 32, label.size, '#FFF8EC');
-    const cols = n <= 3 ? 1 : n <= 6 ? 2 : n <= 12 ? 3 : 4,
-      rows = Math.ceil(n / cols);
-    const cw = (190 - (cols - 1) * 5) / cols,
-      rh = 219 / rows;
-    for (let a = 0; a < n; a++) {
-      if (!isAdmin) throw Error('Войдите как администратор');
-      const it = p.items[a],
-        row = Math.floor(a / cols),
-        col = a % cols;
-      const x = 10 + col * (cw + 5),
-        y = 50 + row * rh;
-      const where = p.villages.filter((v) => it.villages.includes(v));
-      const portion=it.weight && !it.name.toLowerCase().endsWith(it.weight.toLowerCase()) ? it.weight : '';
-      const note = [portion, !scope && where.length === 1 ? VILLAGE_NAMES[where[0]] : '']
-        .filter(Boolean)
-        .join(' · ');
-      if (cols === 1) {
-        const side = Math.min(94, rh - 10),
-          left = 10 + side + 9,
-          wide = 200 - left,
-          top = y + (rh - side) / 2 - 4;
-        await foodImage(it, x, top, side, side);
-        const name = fit(it.name, wide, 19, 3);
-        let yy = top + 10;
-        text(name.parts, left, yy, name.size);
-        yy += name.parts.length * name.size * 0.41 + 1;
-        if (note) {
-          const tag = fit(note, wide, 10);
-          text(note, left, yy, tag.size, accent);
-          yy += 7;
-        }
-        pdf.setFontSize(10);
-        const desc = pdf.splitTextToSize(it.ingredients, wide);
-        if (desc.length && yy + desc.length * 4.2 < top + side - 13) text(desc, left, yy, 10, muted);
-        cost(it, left, top + side - 12, true);
-        if (a < n - 1) line(10, y + rh - 4, 190);
-      } else {
-        const ph = Math.min(cw * 1.04, rh - 20),
-          top = y + (rh - ph - 20) * 0.4;
-        await foodImage(it, x, top, cw, ph);
-        cost(it, x + 2, top + ph - 6);
-        const name = fit(it.name, cw, cols === 4 ? 10.5 : 12.5, 2);
-        text(name.parts, x, top + ph + 8, name.size);
-        if (note) {
-          const tag = fit(note, cw, 8.5);
-          text(note, x, top + ph + 8 + name.parts.length * name.size * 0.41, tag.size, muted);
+    // Четыре небольших раздела занимают по четверти листа.
+    if (p.combined) {
+      for (const [index, group] of p.combined.entries()) {
+        const x = 10 + (index % 2) * 98,
+          y = 50 + Math.floor(index / 2) * 109;
+        const label = fit(group.title, 89, 15);
+        pdf.setFillColor(accent);
+        pdf.roundedRect(x, y, 1.3, 5.5, 0.5, 0.5, 'F');
+        text(label.parts, x + 4, y + 4.8, label.size, accent);
+        line(x, y + 9, 92);
+        for (const [j, item] of group.items.entries()) {
+          const rowH = group.items.length === 3 ? 30.5 : 46;
+          await horizontal(item, group, x, y + 14 + j * rowH, 92, rowH - 4);
+          tick(++done, total);
         }
       }
-      tick(++done, total);
-      if (done % 3 === 0) await new Promise((r) => setTimeout(r, 0));
+    } else if (p.id === 'sets' || n >= 10 || n <= 3 || n === 5 || n === 6) {
+      const cols = n <= 6 ? 1 : 2,
+        rows = Math.ceil(n / cols);
+      const h = 218 / rows,
+        w = cols === 1 ? 190 : 92;
+      for (const [a, it] of p.items.entries()) {
+        const row = Math.floor(a / cols),
+          x = 10 + (a % cols) * 98,
+          y = 49 + row * h;
+        await horizontal(it, p, x, y, w, h - 4);
+        if (row < rows - 1) line(x, y + h - 2, w);
+        tick(++done, total);
+      }
+    } else {
+      const cols = n === 4 ? 2 : 3,
+        rows = Math.ceil(n / cols),
+        cw = (190 - (cols - 1) * 5) / cols,
+        rh = 218 / rows;
+      for (let row = 0; row < rows; row++) {
+        const cells = p.items
+          .slice(row * cols, (row + 1) * cols)
+          .map((it) => ({
+            it,
+            layout: typeset(it, p, cw, rh * 0.5, cols === 2 ? 14 : 11.5, cols === 2 ? 10 : 8.5),
+          }));
+        const ph = Math.min(cw * 1.03, rh - Math.max(...cells.map((c) => c.layout.height)) - 11);
+        for (const [col, { it, layout }] of cells.entries()) {
+          const x = 10 + col * (cw + 5),
+            y = 49 + row * rh;
+          await foodImage(it, x, y, cw, ph);
+          cost(it, x + 2, y + ph - 6);
+          labelBlock(layout, x, y + ph + 5);
+          tick(++done, total);
+        }
+      }
     }
+
     line(10, 269, 190);
-    locations.forEach((v,k)=>{
-      const x=10+k*86;
-      text(VILLAGE_NAMES[v],x,275,9.5,ink);
-      text(WORK_HOURS[v],x,280,9.5,accent);
-      if(contacts){
-        const number=fit(s.phones[v],37,9.5);
-        text(s.phones[v],x+43,280,number.size,accent);
-        const addr=fit(s.addresses[v]||VILLAGE_NAMES[v],82,8,2);
-        text(addr.parts,x,284,addr.size,muted);
+    locations.forEach((v, k) => {
+      const x = 10 + k * 86;
+      text(VILLAGE_NAMES[v], x, 275, 9.5, ink);
+      text(WORK_HOURS[v], x, 280, 9.5, accent);
+      if (contacts) {
+        const number = fit(s.phones[v], 37, 9.5);
+        text(s.phones[v], x + 43, 280, number.size, accent);
+        const addr = fit(displayAddress(s.addresses[v]) || VILLAGE_NAMES[v], 82, 8, 2);
+        text(addr.parts, x, 284, addr.size, muted);
       }
     });
     text(idx + 1 + ' / ' + pages.length, 200, 283, 10, ink, 'right');
@@ -12529,12 +12628,106 @@ async function exportA4() {
   }
 }
 
+
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', initSushnyakApp);
     } else {
       initSushnyakApp();
     }
   </script>
+<!-- Copyright 2024 The Montserrat.Git Project Authors (https://github.com/JulietaUla/Montserrat.git)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+—————————————————————————————-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+—————————————————————————————-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting — in part or in whole — any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE. -->
 <style>/* Обложка */
 .house[data-layout='center'],
 .village-cover[data-layout='center'],
@@ -12591,22 +12784,6 @@ async function exportA4() {
 #village-modal .village-cover[data-layout='center'] #welcome-logo {
   width: 54%;
   max-height: 76%;
-}
-[data-layout='center'] .house-photo {
-  mask-image: none;
-  opacity: 0.62;
-  object-fit: cover;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: var(--art-height, 100%);
-  z-index: -1;
-}
-[data-layout='center']:has(.house-photo:not([hidden])) {
-  background: #160f0c !important;
-}
-[data-layout='center']:has(.house-photo:not([hidden])):before {
-  display: none;
 }
 [data-layout='center'] :is(.hours, #brochure-original-logo-img, #welcome-logo) {
   filter: drop-shadow(0 1px 5px #000b);
@@ -13069,23 +13246,433 @@ async function exportA4() {
     overflow: visible;
   }
 }
-#village-modal #village-title {text-wrap:balance;font-size:clamp(20px,5.6vw,23px)}
-#village-modal .village-btn [data-hours]{display:block;font-size:12px;line-height:18px;color:var(--apricot);margin-top:3px}
-#studio-scroll .admin-row-body{flex:1}
-#village-modal .village-btn>span:last-child{min-width:0;overflow-wrap:anywhere}
-#village-modal .village-btn{min-height:64px}
-@media(max-height:660px){#village-modal .village-cover{height:92px;margin-bottom:12px}#village-modal p{margin-bottom:12px}}
+#village-modal #village-title {
+  text-wrap: balance;
+  font-size: clamp(20px, 5.6vw, 23px);
+}
+#village-modal .village-btn [data-hours] {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--apricot);
+  margin-top: 3px;
+}
+#studio-scroll .admin-row-body {
+  flex: 1;
+}
+#village-modal .village-btn > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#village-modal .village-btn {
+  min-height: 64px;
+}
+@media (max-height: 660px) {
+  #village-modal .village-cover {
+    height: 92px;
+    margin-bottom: 12px;
+  }
+  #village-modal p {
+    margin-bottom: 12px;
+  }
+}
+
+/* Фон остаётся под логотипом и отдельной фотографией. */
+.cover-underlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: var(--art-height, 100%);
+  object-fit: cover;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.68;
+}
+.has-backdrop[data-layout] {
+  background: #160f0c !important;
+}
+.has-backdrop[data-layout]::before,
+.house-photo[hidden],
+#cover-background[hidden],
+#background-reset[hidden] {
+  display: none;
+}
+@media (max-width: 759px) {
+  .house[data-layout='split'] .cover-underlay {
+    height: 132px;
+  }
+}
+#cover-background button {
+  width: 100%;
+  min-height: 44px;
+  background: #332a28;
+  color: #ffc795;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+#cover-background #background-reset {
+  background: transparent;
+  font-size: 13px;
+}
+
+/* Общая отделка интерактивных поверхностей */
+:root {
+  --smoked: linear-gradient(
+    112deg,
+    rgba(63, 45, 41, 0.79),
+    rgba(38, 34, 37, 0.79) 68%,
+    rgba(53, 41, 38, 0.78)
+  );
+  --glass-rim: inset 0 0 0 1px #ffcd9b36, inset 0 1px #fff3e60b;
+  --red-action: linear-gradient(110deg, #b92b11, #d54212 84%, #d94c16);
+  --cost-fill: linear-gradient(120deg, #563021, #40261e);
+  --cost-rim: inset 0 0 0 1px #ffad5947;
+  --cart-art:
+    radial-gradient(ellipse at 4% 1%, #a6412266, transparent 58%),
+    radial-gradient(ellipse at 99% 86%, #9f4d2054, transparent 57%),
+    linear-gradient(145deg, #322324, #242024 48%, #36221e);
+}
+#search-morph-box,
+#collapsed-cat-trigger,
+#bottom-nav-pill,
+#cart-floating-price-pill,
+#admin-open-btn,
+#expanded-cat-strip .cat-chip:not(.active),
+#village-hint .village-hint-card {
+  background: var(--smoked);
+  box-shadow: var(--glass-rim);
+}
+html:not(.lite)
+  :is(
+    #search-morph-box,
+    #collapsed-cat-trigger,
+    #bottom-nav-pill,
+    #cart-floating-price-pill,
+    #admin-open-btn,
+    #village-hint .village-hint-card
+  ),
+html:not(.lite) #expanded-cat-strip .cat-chip {
+  -webkit-backdrop-filter: blur(36px) saturate(210%);
+  backdrop-filter: blur(36px) saturate(210%);
+}
+#admin-open-btn {
+  border-radius: 14px;
+  color: #ffba72;
+  width: 50px;
+  height: 50px;
+  box-shadow:
+    var(--glass-rim),
+    0 4px 12px #10070338;
+}
+#admin-open-btn svg {
+  width: 23px;
+  height: 23px;
+}
+#search-morph-box:focus-within {
+  box-shadow: inset 0 0 0 1.5px #ff8c47;
+}
+#expanded-cat-strip .cat-chip.active,
+#bottom-nav-pill #nav-indicator,
+#view-cart #cart-summary-card > button,
+#view-cart .cart-empty-card button,
+#sheet-add-btn:not(.needs-choice):not(.is-in),
+#village-hint-switch,
+#view-cart .cart-variant-btn.active,
+#studio .quick button:first-child,
+.catalog-tool .tool-main {
+  background: var(--red-action);
+  box-shadow: inset 0 0 0 1px #ffad7038;
+  color: white;
+}
+.dish-card .add-ctl:not(.is-in) {
+  background: linear-gradient(110deg, #49271d, #583121);
+  color: #ffb477;
+}
+.dish-card .dish-meta {
+  align-items: center;
+  gap: 6px 8px;
+  justify-content: space-between;
+}
+.dish-card .dish-price,
+#view-cart [data-itemtotal],
+#cart-total-sum,
+#sheet-price-badge,
+#studio #food-list b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  line-height: 1.28;
+  border-radius: 9px;
+  padding: 5px 10px;
+  color: #ffcb86;
+  background: var(--cost-fill);
+  box-shadow: var(--cost-rim);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+#sheet-price-badge {
+  background: linear-gradient(115deg, #512816, #321c15);
+  padding: 8px 13px;
+  font-size: 20px;
+  box-shadow:
+    var(--cost-rim),
+    0 2px 6px #0005;
+}
+#studio #food-list b {
+  padding: 4px 7px;
+  font-size: 12px;
+}
+.dish-card .portion,
+body .brochure-weight-pill {
+  font-weight: 600;
+  color: #fff0d9;
+  font-size: 14px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+body .brochure-weight-pill {
+  background: #292226ed;
+  box-shadow: var(--glass-rim);
+  border-radius: 8px;
+}
+@media (max-width: 410px) {
+  .dish-card .portion {
+    font-size: 13px;
+  }
+  .dish-card .dish-price {
+    font-size: 16px;
+    padding: 5px 8px;
+  }
+  .dish-card .dish-meta {
+    gap: 5px;
+  }
+}
+@media (max-width: 359px) {
+  .dish-card .dish-price {
+    font-size: 14px;
+    padding: 5px 6px;
+  }
+  .dish-card .portion {
+    font-size: 12px;
+  }
+}
+#cart-floating-price-pill {
+  border-radius: 14px;
+  background: linear-gradient(112deg, #583321dc, #2c2020d9);
+  box-shadow: var(--cost-rim);
+}
+#floating-dock-price,
+#cart-total-count,
+[data-qty] {
+  color: #ffcc89;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+#view-cart .cart-swipe-item [data-subline] {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #d4c3b9;
+  white-space: normal;
+}
+#view-cart .cart-swipe-item div:has(> [data-qty]) {
+  border-radius: 12px;
+  background: #191618;
+  gap: 2px;
+}
+#view-cart .cart-swipe-item div:has(> [data-qty]) button {
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  border-radius: 9px;
+}
+#view-cart .cart-swipe-item [data-qty] {
+  font-size: 14px;
+  text-align: center;
+  min-width: 28px;
+}
+#view-cart #cart-summary-card > div {
+  align-items: center;
+}
+#cart-total-sum {
+  padding: 6px 12px;
+  font-size: 22px;
+  border-radius: 11px;
+}
+#view-cart #cart-summary-card,
+#view-cart .cart-empty-card,
+#call-modal .ios-modal-card {
+  background: var(--cart-art);
+  border-radius: 18px;
+  box-shadow: var(--glass-rim);
+}
+#view-cart .cart-empty-card,
+#view-cart:has([data-cart-empty]) #cart-summary-card {
+  background-size: 100% var(--cart-art-height, 210%);
+  background-repeat: no-repeat;
+}
+#view-cart:has([data-cart-empty]) #cart-summary-card {
+  background-position: center bottom;
+}
+#view-cart .cart-empty-card p {
+  color: #dfcec5;
+  line-height: 1.55;
+  max-width: 320px;
+  margin-inline: auto;
+}
+#view-cart .cart-empty-card button,
+#cart-summary-card > button,
+#call-user-block button {
+  border-radius: 12px;
+}
+#call-user-block button {
+  box-shadow: var(--glass-rim);
+  background: var(--smoked);
+}
+#call-modal-phone-text {
+  color: #ffca87;
+  letter-spacing: 0;
+}
+#village-hint .village-hint-card {
+  background: linear-gradient(115deg, #512c1ff7, #282325f7);
+  gap: 10px;
+}
+#village-hint-switch {
+  border-radius: 10px;
+  min-height: 40px;
+  font-size: 12px;
+}
+#village-hint-title {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+#village-hint-text {
+  font-size: 12px;
+}
+@media (max-width: 520px) {
+  #village-hint .village-hint-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 7px 6px;
+    padding: 12px;
+  }
+  #village-hint .village-hint-card > span:first-child {
+    display: none;
+  }
+  #village-hint .village-hint-card button:last-child {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: start;
+    width: 34px;
+    height: 34px;
+  }
+  #village-hint-switch {
+    grid-column: 1/-1;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body
+    :is(
+      #search-morph-box,
+      #collapsed-cat-trigger,
+      #bottom-nav-pill,
+      #cart-floating-price-pill,
+      #admin-open-btn,
+      #expanded-cat-strip .cat-chip:not(.active)
+    ) {
+    background: #292528;
+  }
+}
+
+#studio .studio-tabs button[aria-pressed='true'] {
+  background: var(--cost-fill);
+  color: #ffc992;
+  box-shadow: var(--cost-rim);
+}
+#studio .studio-tabs button {
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+#view-cart .cart-empty-card {
+  background-position: top center;
+}
+#view-cart .cart-swipe-item [data-itemtotal] {
+  padding: 4px 8px;
+  font-size: 15px;
+}
+@media (max-width: 484px) {
+  #view-cart > div > div:first-child {
+    margin-bottom: 16px;
+  }
+  #view-cart #cart-summary-card {
+    padding: 14px 16px;
+  }
+  #view-cart #cart-summary-card > div:nth-child(2) {
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+  #view-cart #cart-summary-card > div:nth-child(3) {
+    margin-bottom: 12px;
+  }
+  #view-cart #cart-summary-card > button {
+    padding: 12px 0;
+  }
+  #view-cart .cart-swipe-item [data-name] {
+    line-height: 1.35;
+  }
+  #view-cart .cart-swipe-item [data-subline] {
+    font-variant-numeric: tabular-nums;
+  }
+  #view-cart .cart-swipe-item {
+    padding: 10px;
+  }
+}
+@media (max-width: 359px) {
+  #view-cart .cart-swipe-item img {
+    width: 42px;
+    height: 42px;
+  }
+  #view-cart .cart-swipe-item div:has(> [data-qty]) button {
+    width: 29px;
+    height: 32px;
+  }
+  #view-cart .cart-swipe-item div:has(> [data-qty]) {
+    gap: 0;
+  }
+}
+@media (hover: hover) {
+  #expanded-cat-strip .cat-chip:not(.active):hover,
+  #admin-open-btn:hover,
+  .dish-card .add-ctl:not(.is-in):hover {
+    background: #5b3526;
+    color: #ffddad;
+  }
+  #cart-summary-card > button:hover,
+  #view-cart .cart-empty-card button:hover,
+  #village-hint-switch:hover {
+    filter: brightness(1.09);
+  }
+}
 </style>
 <dialog id="cover-tool" class="catalog-tool" aria-labelledby="cover-title">
 <button class="tool-close" aria-label="Закрыть" onclick="this.closest('dialog').close()">✕</button>
-<div class="tool-label">Оформление</div><h2 id="cover-title">Обложка заведения</h2>
+<div class="tool-label">Оформление</div><h2 id="cover-title">Фон и шаблон карточки</h2>
 <div class="duo"><button onclick="coverMode('center')">По центру</button><button onclick="coverMode('split')">Фото справа</button></div>
 <div class="cover-sample"><img class="house-photo" alt=""><img class="mark" alt="Логотип"><span>11:00 – 22:00</span></div>
 <p id="cover-note"></p>
 <input hidden id="cover-file" type="file" accept="image/*" onchange="pickCover(this)">
 <button onclick="byId('cover-file').click()" id="cover-pick"></button>
 <button onclick="resetCover()" id="cover-reset"></button>
-<p id="cover-feedback" role="status"></p>
+<div id="cover-background" hidden>
+<input hidden id="background-file" type="file" accept="image/*" onchange="pickCover(this,'center')">
+<button onclick="byId('background-file').click()">Загрузить фон</button>
+<button onclick="resetCover('center')" id="background-reset">Вернуть узор с волнами</button>
+</div>
+<p id="cover-feedback"  role="status"></p>
 <button class="tool-main" onclick="saveCover()">Сохранить обложку</button>
 </dialog>
 <dialog id="print-tool" class="catalog-tool" aria-labelledby="print-title">
@@ -13096,7 +13683,7 @@ async function exportA4() {
 <label class="paper-contacts"><input type="checkbox" id="print-contacts" onchange="countPrint()">Печатать телефоны и адреса</label>
 <p id="print-contact-preview" hidden></p>
 <strong id="print-count"></strong>
-<p>Каждая категория начинается с нового листа. До 16 блюд на листе. Включены оба варианта крылышек.</p>
+<p>Онигири, роллферы, салаты и супы собраны на одном листе. У каждого блюда есть фото, состав и цена.</p>
 <progress id="print-progress" hidden></progress><p id="print-result" role="status"></p>
 <button class="tool-main" id="download-pdf" onclick="exportA4()">Скачать PDF</button>
 </dialog>
