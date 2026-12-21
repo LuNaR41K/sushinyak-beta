@@ -8940,7 +8940,7 @@ async function rootDocument() {
   requireValue(r.ok, 'Не удалось проверить версию Firebase (' + r.status + ')');
   return r.json();
 }
-async function encodeCloud(s) {
+async function encodeCloud(s, existing = [], id = revision) {
   // Встроенные фотографии уже есть в HTML. Каждый новый файл публикуется один раз.
   const values = new Map();
   const compact = mapImages(s, (v) => {
@@ -8954,14 +8954,17 @@ async function encodeCloud(s) {
   if (utf8.encode(JSON.stringify(compact)).length <= 730000) return compact;
   const files = [];
   for (const value of values.keys()) {
+    if(id!==revision)throw Error('Каталог обновился');
     if (value.length < 10000) {
       files.push(value);
       continue;
     }
     const hash = await fingerprint(value),
       count = Math.ceil(value.length / chunkSize);
-    if (!confirmedMedia.has(hash)) {
+    if (!confirmedMedia.has(hash) && !existing.some(ref=>ref?.hash===hash && ref.count===count)) {
       for (let j = 0; j < count; j++) {
+        if(id!==revision)throw Error('Каталог обновился');
+        syncStatus(false,'Отправка фото…','Файл '+(files.length+1)+' из '+values.size+' · часть '+(j+1)+' из '+count);
         const url = mediaURL(hash + '_' + j);
         await cloudWrite(url, { part: { stringValue: value.slice(j * chunkSize, (j + 1) * chunkSize) } });
         const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(18000) });
@@ -8978,13 +8981,12 @@ async function encodeCloud(s) {
   compact.files = files;
   return compact;
 }
-async function decodeCloud(s) {
-  const files = [];
-  for (const ref of s.files) {
-    if (typeof ref === 'string') {
-      files.push(ref);
-      continue;
-    }
+async function decodeCloud(s, id = revision) {
+  const files = new Array(s.files.length);
+  const total = s.files.filter(ref=>typeof ref!=='string').length;
+  let next = 0, loaded = 0, stopped = false;
+  async function loadPhoto(ref) {
+    if (typeof ref === 'string') return ref;
     const { hash, count } = ref;
     requireValue(/^[a-f0-9]{64}$/.test(hash) && Number.isInteger(count) && count > 0 && count <= 100);
     let value = await localData(hash).catch(() => null);
@@ -9000,8 +9002,20 @@ async function decodeCloud(s) {
       localData(hash, value).catch(() => {});
     }
     confirmedMedia.add(hash);
-    files.push(value);
+    if(!stopped && id===revision && !dirty)
+      syncStatus(false,'Загрузка каталога…','Проверено фотографий: '+(++loaded)+' из '+total+'.');
+    return value;
   }
+  async function worker(){
+    while(!stopped && next<files.length && id===revision && !dirty){
+      const index=next++;
+      files[index]=await loadPhoto(s.files[index]);
+    }
+  }
+  try {
+    await Promise.all(Array.from({length:Math.min(4,files.length)},worker));
+  } finally { stopped=true; }
+  if(id!==revision||dirty)return;
   const rest = { ...s };
   delete rest.files;
   return testSnapshot(
@@ -9016,10 +9030,107 @@ async function decodeCloud(s) {
     ),
   );
 }
+// Сравниваем содержимое, не время создания копии и не порядок ключей.
+function sameFields(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b))
+    return false;
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length && keys.every((k) => Object.hasOwn(b, k) && sameFields(a[k], b[k]))
+  );
+}
+function remoteFiles(doc) {
+  const payload = doc?.fields?.payload?.stringValue;
+  return payload ? JSON.parse(payload) : null;
+}
+async function matchesRemote(local, remote) {
+  if (!remote?.format || !Array.isArray(remote.files)) return false;
+  const localPhotos = [],
+    pairs = [];
+  const candidate = mapImages(local, (v) => {
+    localPhotos.push(v);
+    return '';
+  });
+  const normalized = mapImages(
+    { ...remote, cover: remote.cover || { mode: 'center', center: '', split: '' } },
+    (v) => {
+      const value = localPhotos[pairs.length];
+      if (v === '@logo') v = BUILTIN_LOGO_PNG;
+      else if (v.startsWith('@dish:')) v = factoryPhotos.get(v.slice(6));
+      else if (v.startsWith('@file:')) v = remote.files[Number(v.slice(6))];
+      pairs.push([value, v]);
+      return '';
+    },
+  );
+  delete normalized.files;
+  normalized.updatedAt = local.updatedAt;
+  if (!sameFields(candidate, normalized) || pairs.length !== localPhotos.length) return false;
+  const hashes = new Map();
+  for (const [value, ref] of pairs) {
+    if (value === ref) continue;
+    if (!ref?.hash || typeof value !== 'string' || ref.count !== Math.ceil(value.length / chunkSize))
+      return false;
+    if (!hashes.has(value)) hashes.set(value, await fingerprint(value));
+    if (hashes.get(value) !== ref.hash) return false;
+  }
+  return true;
+}
+let pendingComparison;
+function checkRestoredChanges() {
+  if (!dirty) return pullCloudStateFromFirestoreRest();
+  if (uploading || queued || pendingComparison) return pendingComparison;
+  const id = revision;
+  syncStatus(false, 'Проверка…', 'Сравниваем сохранённую копию с Firebase без публикации.');
+  pendingComparison = (async () => {
+    try {
+      const doc = await rootDocument();
+      const remote = remoteFiles(doc);
+      const local = snapshot();
+      const equal = await matchesRemote(local, remote);
+      if (id !== revision || !dirty) return;
+      if (!equal) {
+        syncStatus(
+          false,
+          'Есть неопубликованные изменения',
+          'Локальная копия отличается от Firebase. Сохраните ZIP перед публикацией. Для отправки правок нажмите «Проверить и синхронизировать сейчас».',
+        );
+        return;
+      }
+      local.updatedAt = lastAppliedUpdatedAt = remote.updatedAt;
+      version = doc.updateTime;
+      lastCloudPayload = doc.fields.payload.stringValue;
+      dirty = false;
+      await persist(local, false);
+      if (id === revision)
+        syncStatus(true, 'Облако синхронизировано', 'Данные совпадают с Firebase. Публикация не требуется.');
+    } catch (e) {
+      if (id === revision)
+        syncStatus(false, 'Проверка не завершена', 'Локальные данные сохранены. ' + e.message);
+    }
+  })().finally(() => {
+    pendingComparison = null;
+  });
+  return pendingComparison;
+}
+
 async function publish(entry) {
   const { s, manual } = entry;
   testSnapshot(s);
   const doc = await rootDocument();
+  if(entry.id!==revision)return;
+  const remote=remoteFiles(doc);
+  if(await matchesRemote(s,remote)){
+    if(entry.id!==revision)return;
+    version=doc.updateTime;
+    lastCloudPayload=doc.fields.payload.stringValue;
+    lastAppliedUpdatedAt=s.updatedAt=remote.updatedAt;
+    dirty=false;
+    await persist(s,false);
+    if(entry.id===revision)syncStatus(true,'Облако синхронизировано','Изменений нет. Данные совпадают с Firebase.');
+    return;
+  }
+  if(entry.id!==revision)return;
   const current = doc?.updateTime || null;
   if (current !== version && (current || version)) {
     if (
@@ -9032,12 +9143,13 @@ async function publish(entry) {
         'Есть другая версия в Firebase. Сохраните ZIP и проверьте данные перед повторной синхронизацией.',
       );
   }
-  const payload = JSON.stringify(await encodeCloud(s));
+  const payload = JSON.stringify(await encodeCloud(s, remote?.files || [], entry.id));
   requireValue(utf8.encode(payload).length < 970000, 'Слишком большой объём текстовых данных каталога');
   if (entry.id !== revision) return;
   const guard = current
     ? '&currentDocument.updateTime=' + encodeURIComponent(current)
     : '&currentDocument.exists=false';
+  syncStatus(false,'Сохранение…','Отправляем изменения каталога в Firebase.');
   const res = await cloudWrite(FIRESTORE_DOC_URL + guard, {
     payload: { stringValue: payload },
     updatedAt: { integerValue: String(s.updatedAt) },
@@ -9091,21 +9203,24 @@ function saveCustomStateEverywhere(manual = false) {
   lastAppliedUpdatedAt = s.updatedAt;
   dirty = true;
   queued = { s, id: ++revision, manual: manual === true };
-  syncStatus(false, 'Сохранение…', 'Подтверждение Firebase ещё не получено');
+  syncStatus(false, 'Сохранение…', 'Проверяем изменения перед отправкой в Firebase.');
   persist(s, true);
   clearTimeout(retryTimer);
   retryTimer = setTimeout(drain, 180);
 }
 window.forceCloudSyncNow = async function () {
-  if (!isAdmin || uploading) return;
+  if (!isAdmin) return;
+  if(uploading||queued){showInfoToast('Сохранение уже выполняется');return;}
+  if(pendingComparison)return pendingComparison;
   if (dirty) {
     saveCustomStateEverywhere(true);
     return;
   }
+  syncStatus(false,'Проверка…','Проверяем версию каталога в Firebase.');
   await pullCloudStateFromFirestoreRest(true);
 };
 window.addEventListener('online', () => {
-  if (isAdmin && dirty && !uploading) saveCustomStateEverywhere();
+  if (isAdmin && !uploading) checkRestoredChanges();
 });
 window.addEventListener('beforeunload', (event) => {
   if (isAdmin && dirty) {
@@ -10629,6 +10744,7 @@ async function cropUpload(file, kind) {
       try {
         const res = await fetch(`${TOKEN_API}?key=${FIREBASE_CONFIG.apiKey}`, {
           method: 'POST',
+          signal: AbortSignal.timeout(15000),
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(adminAuth.refreshToken)}`,
         });
@@ -10653,9 +10769,9 @@ async function cropUpload(file, kind) {
 
     // События фокуса и периодический опрос могут совпасть.
     function pullCloudStateFromFirestoreRest(forceRender = false) {
-      if (forceRender) return readCloudState(true);
+
       if (!pendingCloudRead) {
-        pendingCloudRead = readCloudState(false).finally(() => {
+        pendingCloudRead = readCloudState(forceRender).finally(() => {
           pendingCloudRead = null;
         });
       }
@@ -10673,13 +10789,13 @@ async function cropUpload(file, kind) {
 
       for (const url of [FIRESTORE_DOC_URL, FIRESTORE_LEGACY_URL]) {
         try {
-          const checkOnly=url===FIRESTORE_DOC_URL && version && !forceRender;
+          const checkOnly=url===FIRESTORE_DOC_URL && version;
           if(checkOnly){
             const meta=await fetch(url+'&mask.fieldPaths=updatedAt',{cache:'no-store',signal:AbortSignal.timeout(15000)});
             if(meta.ok && (await meta.json()).updateTime===version){
-              if(!dirty && revision===startRevision && !lastCloudPayload){
+              if(!dirty && revision===startRevision){
                 syncStatus(true,'Облако синхронизировано','Локальная версия совпадает с Firebase.');
-                lastCloudPayload='cached';
+                lastCloudPayload ||= 'cached';
               }
               return;
             }
@@ -10722,7 +10838,7 @@ async function cropUpload(file, kind) {
       if (!cloudReachable && !remotePayloadStr) {
         for (const rtdbUrl of RTDB_FALLBACK_URLS) {
           try {
-            const res = await fetch(`${rtdbUrl}?_t=${Date.now()}`, { method: 'GET', cache: 'no-store' });
+            const res = await fetch(rtdbUrl+'?_t='+Date.now(), { method:'GET', cache:'no-store',signal:AbortSignal.timeout(10000) });
             if (res.ok) {
               const data = await res.json();
               if (data && typeof data === 'object') {
@@ -10746,7 +10862,7 @@ async function cropUpload(file, kind) {
       try{
         const parsed=JSON.parse(remotePayloadStr);
         const incomingTime=Number(parsed.updatedAt)||remoteUpdatedAt||0;
-        if(incomingTime && incomingTime<lastAppliedUpdatedAt){
+        if(!version && incomingTime && incomingTime<lastAppliedUpdatedAt){
           syncStatus(false,'Локальная версия новее','Скачайте архив перед синхронизацией.');
           dirty=true;await persist(snapshot(),true);return;
         }
@@ -10766,7 +10882,7 @@ async function cropUpload(file, kind) {
         const cached=snapshot();cached.updatedAt=incomingTime;
         await persist(cached,false);
         if(!dirty)syncStatus(true,'Облако синхронизировано','Каталог загружен из Firebase.'+(localOK?'':' Браузер не разрешил локальное хранение.'));
-      }catch(e){if(!dirty)syncStatus(false,'Не удалось загрузить каталог',e.message)}
+      }catch(e){if(!dirty && revision===startRevision)syncStatus(false,'Не удалось загрузить каталог',e.message)}
     }
 
     // scripts/admin.js
@@ -11057,7 +11173,7 @@ async function cropUpload(file, kind) {
       renderCategoryStrip();
       const search = document.getElementById('menu-search-input');
       renderMenu(search ? search.value : '');
-      if(dirty)saveCustomStateEverywhere();else pullCloudStateFromFirestoreRest(true);
+      checkRestoredChanges();
     };
 
     window.logoutAdmin = function () {
@@ -12021,7 +12137,7 @@ async function cropUpload(file, kind) {
       bindScrollListeners();
       initSheetSwipeDownClose();
 
-      pullCloudStateFromFirestoreRest();
+      checkRestoredChanges();
       setInterval(() => {
         // не опрашиваем облако, пока вкладка скрыта или открыта карточка блюда (меньше работы во время анимаций)
         if (document.hidden || document.body.classList.contains('sheet-open')) return;
